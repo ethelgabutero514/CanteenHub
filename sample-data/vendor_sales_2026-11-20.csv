@@ -1,0 +1,16 @@
+sale_date,vendor_name,item_name,quantity,amount
+2026-11-20,Aling Nena Kitchen,Chicken Adobo with Rice,12,780.00
+2026-11-20,Aling Nena Kitchen,Pork Sinigang,8,560.00
+2026-11-20,Siomai Corner,Siomai (4 pcs),25,750.00
+2026-11-20,Siomai Corner,Banana Cue,30,450.00
+2026-11-20,Fresh Sip,Iced Tea,40,800.00
+2026-11-20,Fresh Sip,Bottled Water,35,525.00
+2026-11-20,Aling Nena Kitchen,Fried Chicken Meal,10,750.00
+2026-11-20,Sweet Corner,Leche Flan,15,375.00
+2026-13-45,Fresh Sip,Iced Tea,10,200.00
+2026-11-20,Siomai Corner,Siomai (4 pcs),-5,150.00
+2026-11-20,,Banana Cue,10,150.00
+2026-11-20,Fresh Sip,Iced Tea,ten,200.00
+2026-11-20,Fresh Sip,Bottled Water,20,abc
+2026-11-20,Aling Nena Kitchen,Pork Sinigang,8,560.00
+2026-11-20,Sweet Corner,Leche Flan,5

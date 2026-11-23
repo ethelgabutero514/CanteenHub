@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<topups>
+  <topup>
+    <ref>TU-20261120-001</ref>
+    <student_no>2026-0001</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>100.00</amount>
+    <timestamp>2026-11-20T08:15:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-002</ref>
+    <student_no>2026-0002</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>50.00</amount>
+    <timestamp>2026-11-20T08:40:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-003</ref>
+    <student_no>2026-0001</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>200.00</amount>
+    <timestamp>2026-11-20T10:05:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-004</ref>
+    <student_no>2026-0002</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>20.00</amount>
+    <timestamp>2026-11-20T11:30:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-005</ref>
+    <student_no>2026-9999</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>100.00</amount>
+    <timestamp>2026-11-20T11:45:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-006</ref>
+    <student_no>2026-0001</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>-50.00</amount>
+    <timestamp>2026-11-20T12:00:00</timestamp>
+  </topup>
+  <topup>
+    <ref></ref>
+    <student_no>2026-0002</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>75.00</amount>
+    <timestamp>2026-11-20T12:10:00</timestamp>
+  </topup>
+  <topup>
+    <ref>TU-20261120-001</ref>
+    <student_no>2026-0001</student_no>
+    <cashier>Carla Reyes</cashier>
+    <amount>100.00</amount>
+    <timestamp>2026-11-20T08:15:00</timestamp>
+  </topup>
+</topups>
