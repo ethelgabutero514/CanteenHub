@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class AuthController extends Controller
 {
@@ -58,6 +61,79 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json(['data' => $this->userData($request->user())]);
+    }
+
+    /** Request a password reset link (student/staff). Accepts email or student number. */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => 'required|string|max:150']);
+
+        $identifier = $request->input('email');
+        $user = User::where('email', $identifier)
+            ->orWhere('student_no', $identifier)
+            ->where('is_active', true)
+            ->first();
+
+        // Always return the same message to prevent user enumeration
+        if (! $user) {
+            return response()->json(['message' => 'If the account exists, a reset link has been sent.']);
+        }
+
+        $status = Password::sendResetLink(['email' => $user->email]);
+
+        return $status === Password::RESET_LINK_SENT
+            ? response()->json(['message' => 'If the account exists, a reset link has been sent.'])
+            : response()->json(['message' => __($status)], 400);
+    }
+
+    /** Reset password with token from email. */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'token'    => 'required|string',
+            'email'    => 'required|email|max:150',
+            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill(['password' => Hash::make($password)])->setRememberToken(Str::random(60));
+                $user->save();
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET
+            ? response()->json(['message' => __($status)])
+            : response()->json(['message' => __($status)], 400);
+    }
+
+    /** Change password for authenticated user. */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => 'required|string',
+            'password'         => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()],
+        ]);
+
+        $user = $request->user();
+        if (! Hash::check($request->current_password, $user->password)) {
+            return response()->json(['message' => 'Current password is incorrect.'], 422);
+        }
+
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        AuditLog::create([
+            'user_id'    => $user->id,
+            'action'     => 'PASSWORD_CHANGED',
+            'ip_address' => $request->ip(),
+        ]);
+
+        // Revoke all other tokens for security
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+
+        return response()->json(['message' => 'Password changed successfully.']);
     }
 
     private function userData(User $user): array

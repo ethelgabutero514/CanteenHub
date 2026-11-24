@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\MenuItem;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\ClaimCode;
 use App\Services\HolidayService;
@@ -210,6 +211,60 @@ class OrderController extends Controller
     }
 
     /**
+     * A student removes their own order.
+     *  - pending   -> cancelled, stock is put back
+     *  - cancelled -> deleted for good
+     *  - anything else (paid, preparing, ready, claimed) is refused.
+     */
+   public function destroy(Request $request, Order $order): JsonResponse
+{
+    if ((int) $order->user_id !== (int) $request->user()->id) {
+        return response()->json(['message' => 'Not found.'], 404);
+    }
+
+    $message = DB::transaction(function () use ($request, $order) {
+        $o = Order::whereKey($order->id)->lockForUpdate()->first();
+
+        if ($o->status === 'pending') {
+            $o->cancelAndRestock('failed');
+            $action  = 'ORDER_CANCELLED';
+            $message = 'Order cancelled.';
+        } else {
+            // paid, preparing, ready, claimed, cancelled
+            if (in_array($o->status, ['paid', 'preparing', 'ready'], true)) {
+                // food was never picked up: put it back and refund wallet payments
+                $o->loadMissing('items');
+                foreach ($o->items as $item) {
+                    MenuItem::whereKey($item->menu_item_id)->increment('stock', $item->quantity);
+                }
+                if ($o->payment_method === 'wallet') {
+                    User::whereKey($o->user_id)->increment('wallet_balance', $o->total_amount);
+                }
+            }
+
+            $o->items()->delete();
+            Payment::where('order_id', $o->id)->delete();
+            $o->delete();
+            $action  = 'ORDER_DELETED';
+            $message = 'Order deleted.';
+        }
+
+        AuditLog::create([
+            'user_id'     => $request->user()->id,
+            'action'      => $action,
+            'entity_type' => 'order',
+            'entity_id'   => $order->id,
+            'ip_address'  => $request->ip(),
+            'details'     => "status was {$o->status}",
+        ]);
+
+        return $message;
+    });
+
+    return response()->json(['message' => $message]);
+}
+
+    /**
      * Staff scans a student's QR code. The code is checked against our secret,
      * and can only be used once.
      */
@@ -286,4 +341,39 @@ class OrderController extends Controller
 
         return $out;
     }
+    /**
+ * Staff moves an order forward: paid -> preparing -> ready -> claimed.
+ */
+public function updateStatus(Request $request, Order $order): JsonResponse
+{
+    $data = $request->validate([
+        'status' => ['required', 'in:preparing,ready,claimed'],
+    ]);
+
+    // the only status each new status may come from
+    $from = ['preparing' => 'paid', 'ready' => 'preparing', 'claimed' => 'ready'][$data['status']];
+
+    $changed = Order::whereKey($order->id)
+        ->where('status', $from)
+        ->update(['status' => $data['status']]);
+
+    if (! $changed) {
+        return response()->json([
+            'message' => "Order #{$order->id} can't be changed to {$data['status']} right now. Refresh and try again.",
+        ], 409);
+    }
+
+    AuditLog::create([
+        'user_id'     => $request->user()->id,
+        'action'      => 'ORDER_' . strtoupper($data['status']),
+        'entity_type' => 'order',
+        'entity_id'   => $order->id,
+        'ip_address'  => $request->ip(),
+        'details'     => "{$from} -> {$data['status']}",
+    ]);
+
+    $order->refresh()->load(['user', 'items.menuItem']);
+
+    return response()->json(['data' => $this->format($order, true)]);
+}
 }

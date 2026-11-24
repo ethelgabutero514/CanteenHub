@@ -20,4 +20,11 @@ class AuditLogController extends Controller
 
         return response()->json($query->paginate(25));
     }
+
+    public function verify(Request $request)
+{
+    abort_unless($request->user()?->role === 'admin', 403, 'Admins only');
+
+    return response()->json(\App\Models\AuditLog::verifyChain());
+}
 }
