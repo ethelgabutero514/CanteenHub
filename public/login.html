@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanteenHub - Log in</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'><circle cx='36' cy='36' r='36' fill='%230f9d3a'/><path d='M16 40h40a20 20 0 0 1-40 0z' fill='white'/><path d='M27 33q-5-7 0-14M36 33q-5-7 0-14M45 33q-5-7 0-14' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+  :root { --g:#0f9d3a; --gd:#0b7a2d; --gl:#e3f3e7; --bg:#f4f7f5; --tx:#111827; --mu:#6b7280; --ln:#e5e7eb; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family:'Nunito', system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--tx); background:var(--bg); display:grid; grid-template-columns:1.05fr 1fr; min-height:100vh; }
+  button, input { font:inherit; }
+  svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* left panel */
+  .hero { position:relative; overflow:hidden; color:#fff; padding:56px; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(160deg,#0f9d3a 0%,#0b7a2d 55%,#064d1c 100%); }
+  .hero::after { content:''; position:absolute; width:520px; height:520px; border-radius:50%; background:rgba(255,255,255,.06); right:-180px; bottom:-200px; pointer-events:none; }
+  .hero > * { position:relative; z-index:1; }
+  .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.35rem; margin-bottom:44px; }
+  .brand span { background:#fff; border-radius:14px; width:48px; height:48px; display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.2); }
+  .hero h1 { margin:0 0 14px; font-size:2.7rem; line-height:1.12; max-width:440px; }
+  .hero p { margin:0 0 30px; max-width:400px; font-size:1.05rem; line-height:1.55; color:rgba(255,255,255,.9); }
+  .feats { list-style:none; margin:0; padding:0; display:grid; gap:16px; max-width:400px; }
+  .feats li { display:flex; align-items:center; gap:14px; font-weight:600; }
+  .feats b { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.4); display:grid; place-items:center; font-size:.9rem; flex:none; }
+
+  /* right panel */
+  .form { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:18px; }
+  .mbrand { display:none; align-items:center; gap:10px; font-weight:800; font-size:1.25rem; color:var(--gd); }
+  .mbrand span { background:var(--gl); border-radius:12px; width:42px; height:42px; display:grid; place-items:center; }
+  .box { width:100%; max-width:440px; background:#fff; border-radius:20px; padding:32px; box-shadow:0 10px 40px rgba(15,60,30,.1); }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#f1f3f2; border-radius:14px; padding:4px; margin-bottom:1.5rem; }
+  .seg button { border:0; background:transparent; padding:.65rem .5rem; border-radius:11px; font-weight:700; color:var(--mu); cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .seg button:hover:not(.on) { color:var(--tx); }
+  .seg button.on { background:#fff; color:var(--gd); box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  h2 { margin:0 0 6px; font-size:1.7rem; }
+  .sub { margin:0 0 1.3rem; color:var(--mu); }
+  .alert { display:none; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:12px; padding:.7rem .9rem; font-size:.9rem; margin-bottom:1rem; }
+  .alert.show { display:block; }
+  .field { margin-bottom:1rem; }
+  .field label { display:block; font-weight:700; font-size:.88rem; margin-bottom:6px; }
+  .inp { position:relative; display:flex; align-items:center; border:1px solid var(--ln); border-radius:12px; background:#fff; color:var(--mu); transition:.15s; }
+  .inp:focus-within { border-color:var(--g); box-shadow:0 0 0 4px rgba(15,157,58,.15); color:var(--g); }
+  .inp > svg { position:absolute; left:14px; pointer-events:none; }
+  .inp input { width:100%; border:0; background:transparent; outline:0; padding:.85rem .9rem .85rem 46px; color:var(--tx); border-radius:12px; }
+  .inp.pw input { padding-right:46px; }
+  .eye { position:absolute; right:6px; width:36px; height:36px; border:0; background:transparent; border-radius:10px; color:var(--mu); cursor:pointer; display:grid; place-items:center; }
+  .eye:hover { background:var(--bg); color:var(--tx); }
+  .eye .off { display:none; } .eye.shown .off { display:block; } .eye.shown .on { display:none; }
+  .go { width:100%; margin-top:.4rem; padding:.9rem; border:0; border-radius:12px; background:var(--g); color:#fff; font-weight:800; font-size:1rem; cursor:pointer; transition:.15s; }
+  .go:hover:not(:disabled) { background:var(--gd); }
+  .go:disabled { opacity:.7; cursor:wait; }
+  .alt, .staffnote { text-align:center; margin:1.2rem 0 0; color:var(--mu); font-size:.92rem; }
+  .alt a { color:var(--g); font-weight:800; text-decoration:none; }
+  .alt a:hover { text-decoration:underline; }
+  .staffnote { display:none; }
+  .box.staff .staffnote { display:block; }
+  .box.staff .alt { display:none; }
+  .box.staff .go { background:#14532d; }
+  .box.staff .go:hover:not(:disabled) { background:#0c3a1e; }
+  button:focus-visible, a:focus-visible { outline:3px solid #86efac; outline-offset:2px; }
+
+  /* spinner on the button while logging in */
+  .go { position:relative; }
+  .go.loading { color:transparent; }
+  .go.loading::after { content:''; position:absolute; inset:0; margin:auto; width:22px; height:22px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ===== welcome animation (shown after a successful login) ===== */
+  .welcome { position:fixed; inset:0; z-index:200; display:grid; place-items:center; text-align:center; color:#fff; overflow:hidden;
+    background:linear-gradient(160deg,#12b045 0%,#0b7a2d 55%,#064d1c 100%);
+    clip-path:circle(0 at var(--x,50%) var(--y,50%)); pointer-events:none; visibility:hidden; transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s .7s; }
+  .welcome.show { clip-path:circle(150% at var(--x,50%) var(--y,50%)); pointer-events:auto; visibility:visible; transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s; }
+  .welcome::before, .welcome::after { content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); pointer-events:none; }
+  .welcome::before { width:560px; height:560px; right:-200px; bottom:-220px; }
+  .welcome::after { width:380px; height:380px; left:-140px; top:-160px; }
+  .wcard { position:relative; z-index:1; padding:24px; opacity:0; transform:translateY(16px); }
+  .welcome.show .wcard { animation:rise .6s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes rise { to { opacity:1; transform:none; } }
+
+  .wring { position:relative; width:120px; height:120px; margin:0 auto 22px; display:grid; place-items:center; }
+  .wring::before, .wring::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.55); opacity:0; }
+  .welcome.show .wring::before { animation:ripple 1.6s .8s ease-out infinite; }
+  .welcome.show .wring::after { animation:ripple 1.6s 1.4s ease-out infinite; }
+  @keyframes ripple { 0% { transform:scale(.8); opacity:.8; } 100% { transform:scale(1.9); opacity:0; } }
+  .tick { width:100px; height:100px; }
+  .tick .tc { fill:rgba(255,255,255,.14); stroke:#fff; stroke-width:2.5; stroke-dasharray:151; stroke-dashoffset:151; transform-origin:center; transform:rotate(-90deg); }
+  .tick .tp { fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; }
+  .welcome.show .tick .tc { animation:draw .7s .45s ease-out forwards; }
+  .welcome.show .tick .tp { animation:draw .45s 1s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  .welcome.show .wring { animation:pop .5s 1.35s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { 0% { transform:scale(1); } 50% { transform:scale(1.12); } 100% { transform:scale(1); } }
+
+  .wcard h2 { margin:0 0 8px; font-size:2.1rem; color:#fff; }
+  .wcard p { margin:0 0 26px; color:rgba(255,255,255,.88); font-size:1.05rem; min-height:1.6em; }
+  .wbar { width:220px; height:6px; margin:0 auto; border-radius:99px; background:rgba(255,255,255,.22); overflow:hidden; }
+  .wbar i { display:block; height:100%; width:0; border-radius:99px; background:#fff; }
+  .welcome.show .wbar i { animation:fill 1.35s .45s ease-in-out forwards; }
+  @keyframes fill { to { width:100%; } }
+
+  /* staff / admin variants: darker backdrop + role badge + longer progress */
+  .wrole { display:none; margin:0 auto 18px; padding:.35rem .95rem; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.4); font-weight:800; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; }
+  .welcome.staff .wrole, .welcome.admin .wrole { display:inline-block; }
+  .welcome.show .wrole { animation:roleIn .5s .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  @keyframes roleIn { from { opacity:0; transform:translateY(-8px) scale(.9); } to { opacity:1; transform:none; } }
+  .welcome.staff { background:linear-gradient(160deg,#14532d 0%,#0c3a1e 55%,#052e16 100%); }
+  .welcome.admin { background:linear-gradient(160deg,#1f3a4d 0%,#0f2a1d 55%,#04200f 100%); }
+  .welcome.staff .wbar i, .welcome.admin .wbar i { animation-duration:1.75s; }
+  .wsub { transition:opacity .25s; }
+  .wsub.swap { opacity:0; }
+
+  /* little floating food bits */
+  .wfood { position:absolute; z-index:0; opacity:0; filter:drop-shadow(0 10px 12px rgba(0,0,0,.25)); }
+  .welcome.show .wfood { animation:bob 5s ease-in-out infinite, fadein .6s .5s forwards; }
+  .wfood.a { top:14%; left:14%; width:84px; } .wfood.b { bottom:16%; left:22%; width:68px; animation-delay:-1.5s,.6s; } .wfood.c { top:20%; right:16%; width:92px; animation-delay:-3s,.7s; } .wfood.d { bottom:14%; right:20%; width:72px; animation-delay:-2s,.8s; }
+  @keyframes fadein { to { opacity:1; } }
+
+  /* levitating food in the background */
+  .hero > .float { position:absolute; z-index:0; pointer-events:none; filter:drop-shadow(0 12px 14px rgba(0,0,0,.28)); animation:bob 6s ease-in-out infinite; }
+  .hero > .float.f1 { top:11%; right:15%; width:92px; }
+  .hero > .float.f2 { top:56%; right:7%; width:74px; animation-duration:7.5s; animation-delay:-2s; }
+  .hero > .float.f3 { bottom:8%; right:31%; width:100px; animation-duration:6.8s; animation-delay:-4s; }
+  @keyframes bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-20px) rotate(4deg); } }
+  @media (prefers-reduced-motion:reduce) {
+    .hero > .float, .welcome.show .wfood, .welcome.show .wring::before, .welcome.show .wring::after { animation:none; }
+    .welcome, .welcome.show { transition:none; }
+    .welcome.show .wcard { animation:none; opacity:1; transform:none; }
+    .welcome.show .tick .tc, .welcome.show .tick .tp, .welcome.show .wring, .welcome.show .wbar i, .welcome.show .wrole { animation:none; }
+    .tick .tc, .tick .tp { stroke-dashoffset:0; } .welcome.show .wbar i { width:100%; } .wfood { opacity:1; }
+    .go.loading::after { animation-duration:1.6s; }
+  }
+
+  @media (max-width:900px) {
+    body { grid-template-columns:1fr; }
+    .hero { display:none; }
+    .mbrand { display:flex; }
+    .box { padding:24px; }
+    .wfood.a, .wfood.d { display:none; }
+  }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <svg class="float f1" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 28a22 20 0 0 1 44 0z" fill="#e0a040"/><path d="M6 32q6 5 12 0t12 0 12 0 12 0v3H6z" fill="#5aa845"/><rect x="6" y="36" width="48" height="8" rx="4" fill="#6b3a1e"/><path d="M8 46h44a4 4 0 0 1-4 6H12a4 4 0 0 1-4-6z" fill="#e0a040"/></svg><svg class="float f2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2v10" stroke="#e53935" stroke-width="3"/><rect x="12" y="10" width="36" height="8" rx="3" fill="#e53935"/><path d="M14 18h32l-4 38H18z" fill="#fff"/><path d="M16 30h28l-2 26H18z" fill="#ffb3c1"/></svg><svg class="float f3" viewBox="0 0 60 60" aria-hidden="true"><g fill="#f5c542"><rect x="14" y="6" width="7" height="30" rx="2" transform="rotate(-8 17 21)"/><rect x="24" y="4" width="7" height="32" rx="2"/><rect x="34" y="6" width="7" height="30" rx="2" transform="rotate(8 37 21)"/></g><path d="M10 30h40l-5 26H15z" fill="#e53935"/></svg>
+    <div class="brand"><span><svg width="30" height="30" viewBox="0 0 72 72" role="img" aria-label="CanteenHub logo"><path d="M14 40h44a22 22 0 0 1-44 0z" fill="#0f9d3a"/><path d="M26 33q-5-7 0-14M36 33q-5-7 0-14M46 33q-5-7 0-14" stroke="#0f9d3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>CanteenHub</div>
+    <h1>Order ahead. Skip the line.</h1>
+    <p>Your school canteen, one tap away. Pick your meal and pick it up with a QR code.</p>
+    <ol class="feats">
+      <li><b>1</b>Browse the daily menu</li>
+      <li><b>2</b>Pay with wallet or GCash</li>
+      <li><b>3</b>Show your QR at the counter</li>
+    </ol>
+  </section>
+
+  <section class="form">
+    <div class="mbrand"><span><svg width="26" height="26" viewBox="0 0 72 72" aria-hidden="true"><path d="M14 40h44a22 22 0 0 1-44 0z" fill="#0f9d3a"/><path d="M26 33q-5-7 0-14M36 33q-5-7 0-14M46 33q-5-7 0-14" stroke="#0f9d3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>CanteenHub</div>
+    <form class="box" id="loginForm" novalidate>
+      <div class="seg" role="tablist" aria-label="Login type">
+        <button type="button" id="tabStudent" role="tab" aria-selected="true" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Student</button>
+        <button type="button" id="tabStaff" role="tab" aria-selected="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Staff / Admin</button>
+      </div>
+
+      <h2 id="title">Welcome back</h2>
+      <p class="sub" id="sub">Log in to continue to CanteenHub.</p>
+
+      <div class="alert" id="error" role="alert"></div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="email" type="email" placeholder="you@example.test" required autocomplete="username"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="inp pw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+          <button type="button" class="eye" id="eye" aria-label="Show password"><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button></div>
+      </div>
+
+      <p class="forgot-link" id="forgotLinkContainer" style="text-align:right;margin:-0.5rem 0 0.5rem;font-size:.85rem"><a href="/forgot-password.html" style="color:var(--g);font-weight:700;text-decoration:none">Forgot password?</a></p>
+
+      <button class="go" id="submitBtn" type="submit">Log in</button>
+      <p class="alt">New here? <a href="/signup.html">Create an account</a></p>
+      <p class="staffnote">Staff and admin accounts are created by the canteen admin.</p>
+    </form>
+
+    <!-- Forgot password modal -->
+    <div class="back" id="forgotBack" onclick="closeForgot()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s"></div>
+    <div class="box" id="forgotModal" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;max-width:94vw;width:440px;box-shadow:0 20px 60px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.2s">
+      <div style="padding:24px 28px 12px"><h2 style="margin:0 0 6px;font-size:1.4rem">Reset password</h2><p class="sub" style="margin:0 0 1.5rem">Enter your email or student number. We&apos;ll send a reset link.</p></div>
+      <form id="forgotForm" novalidate style="padding:0 28px 24px">
+        <div class="field"><label for="forgotEmail">Email or student number</label><div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="forgotEmail" type="text" placeholder="you@example.test or 2024-00123" required autocomplete="username"></div></div>
+        <div class="alert" id="forgotError" role="alert" style="margin-bottom:1rem"></div>
+        <div class="alert" id="forgotSuccess" role="alert" style="margin-bottom:1rem;background:#dcfce7;color:#166534;border-color:#86efac"></div>
+        <button class="go" type="submit" id="forgotBtn">Send reset link</button>
+        <p style="text-align:center;margin:1rem 0 0;font-size:.85rem;color:var(--mu)"><button type="button" class="ghost" onclick="closeForgot()">Cancel</button></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Welcome animation: shown after a successful login, then we redirect -->
+  <div class="welcome" id="welcome" aria-hidden="true">
+    <svg class="wfood a" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 28a22 20 0 0 1 44 0z" fill="#e0a040"/><path d="M6 32q6 5 12 0t12 0 12 0 12 0v3H6z" fill="#5aa845"/><rect x="6" y="36" width="48" height="8" rx="4" fill="#6b3a1e"/><path d="M8 46h44a4 4 0 0 1-4 6H12a4 4 0 0 1-4-6z" fill="#e0a040"/></svg>
+    <svg class="wfood b" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2v10" stroke="#e53935" stroke-width="3"/><rect x="12" y="10" width="36" height="8" rx="3" fill="#e53935"/><path d="M14 18h32l-4 38H18z" fill="#fff"/><path d="M16 30h28l-2 26H18z" fill="#ffb3c1"/></svg>
+    <svg class="wfood c" viewBox="0 0 60 60" aria-hidden="true"><g fill="#f5c542"><rect x="14" y="6" width="7" height="30" rx="2" transform="rotate(-8 17 21)"/><rect x="24" y="4" width="7" height="32" rx="2"/><rect x="34" y="6" width="7" height="30" rx="2" transform="rotate(8 37 21)"/></g><path d="M10 30h40l-5 26H15z" fill="#e53935"/></svg>
+    <svg class="wfood d" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#fff"/><circle cx="30" cy="30" r="19" fill="#f8fafc" stroke="#e5e7eb"/><g fill="#f2c15b" stroke="#d9a02f" stroke-width="1.2"><circle cx="24" cy="25" r="7"/><circle cx="37" cy="27" r="7"/><circle cx="30" cy="38" r="7"/></g><g fill="#e8742a"><circle cx="24" cy="25" r="2"/><circle cx="37" cy="27" r="2"/><circle cx="30" cy="38" r="2"/></g></svg>
+    <div class="wcard">
+      <div class="wrole" id="wRole">Staff access</div>
+      <div class="wring"><svg class="tick" viewBox="0 0 52 52" aria-hidden="true"><circle class="tc" cx="26" cy="26" r="24"/><path class="tp" d="M14 27l8 8 16-17"/></svg></div>
+      <h2 id="wTitle">Welcome back!</h2>
+      <p class="wsub" id="wSub">Taking you in…</p>
+      <div class="wbar"><i></i></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    // 1. Check for reset BEFORE anything else
+    function checkResetToken() {
+        const params = new URLSearchParams(location.search);
+        const token = params.get('reset');
+        // If it's a success message, we show it on the login form
+        if (token === 'success') {
+            const box = $('error');
+            box.textContent = 'Password updated. Please log in with your new password.';
+            box.style.background = '#dcfce7';
+            box.style.color = '#166534';
+            box.style.borderColor = '#86efac';
+            box.classList.add('show');
+            history.replaceState(null, '', '/login.html');
+            return true;
+        }
+        // If it's a real token, we show the reset form
+        if (token && token !== 'success') {
+            initResetForm();
+            return true;
+        }
+        return false;
+    }
+
+    // 2. Run reset check
+    const isReset = checkResetToken();
+
+    // 3. Only redirect if NOT logged in AND not doing a password reset
+    const existing = getAuth();
+    if (existing && !isReset) {
+        window.location.href = homeFor(existing.user.role);
+    }
+    let mode = location.hash === '#staff' ? 'staff' : 'student';
+
+    function setMode(m) {
+      mode = m;
+      const staff = m === 'staff';
+      $('loginForm').classList.toggle('staff', staff);
+      $('tabStudent').classList.toggle('on', !staff);
+      $('tabStaff').classList.toggle('on', staff);
+      $('tabStudent').setAttribute('aria-selected', String(!staff));
+      $('tabStaff').setAttribute('aria-selected', String(staff));
+      $('title').textContent = staff ? 'Staff & admin login' : 'Welcome back';
+      $('sub').textContent = staff ? 'Authorized canteen staff and administrators only.' : 'Log in to continue to CanteenHub.';
+      $('submitBtn').textContent = staff ? 'Log in as staff/admin' : 'Log in';
+      $('email').placeholder = staff ? 'staff@example.test' : 'you@example.test';
+
+      // Hide forgot password for staff
+      $('forgotLinkContainer').style.display = staff ? 'none' : 'block';
+
+      $('error').classList.remove('show');
+      const url = new URL(location.href);
+      url.hash = staff ? '#staff' : '';
+      history.replaceState(null, '', url);
+    }
+    $('tabStudent').onclick = () => setMode('student');
+    $('tabStaff').onclick = () => setMode('staff');
+    setMode(mode);
+
+    $('eye').onclick = () => {
+      const show = $('password').type === 'password';
+      $('password').type = show ? 'text' : 'password';
+      $('eye').classList.toggle('shown', show);
+      $('eye').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+
+    // Throw away a token we just received but are not going to use.
+    function revoke(token) {
+      fetch('/api/logout', { method: 'POST', headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } }).catch(() => {});
+    }
+
+    // ---------- Welcome animation after a successful login ----------
+    // student: quick green welcome
+    // staff / admin: darker backdrop, role badge, and a two-step status message
+    function playWelcome(user, role, btn) {
+      const w = $('welcome'), r = btn.getBoundingClientRect();
+      // the colour floods the screen outward from the Log in button
+      w.style.setProperty('--x', (r.left + r.width / 2) + 'px');
+      w.style.setProperty('--y', (r.top + r.height / 2) + 'px');
+
+      w.classList.remove('staff', 'admin');
+      if (role === 'staff' || role === 'admin') w.classList.add(role);
+      $('wRole').textContent = role === 'admin' ? '🛡 Admin access' : '🍳 Staff access';
+
+      const first = String((user && user.name) || '').trim().split(/\s+/)[0];
+      $('wTitle').textContent = (role === 'student' ? 'Welcome back' : 'Welcome') + (first ? ', ' + first : '') + '!';
+
+      const steps = ({
+        student: ['Getting your menu ready…'],
+        staff: ['Verifying your access…', 'Opening the kitchen…'],
+        admin: ['Verifying your access…', 'Loading your dashboard…']
+      })[role] || ['Taking you in…'];
+      const wSub = $('wSub');
+      wSub.textContent = steps[0];
+
+      w.classList.add('show');
+      w.setAttribute('aria-hidden', 'false');
+
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const total = reduce ? 600 : (role === 'student' ? 2000 : 2400);
+
+      // swap to the second status line halfway through
+      if (steps.length > 1 && !reduce) {
+        setTimeout(() => {
+          wSub.classList.add('swap');
+          setTimeout(() => { wSub.textContent = steps[1]; wSub.classList.remove('swap'); }, 250);
+        }, 1100);
+      } else if (steps.length > 1) {
+        wSub.textContent = steps[1];
+      }
+
+      setTimeout(() => { window.location.href = homeFor(role); }, total);
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('submitBtn'), box = $('error');
+      const idle = mode === 'staff' ? 'Log in as staff/admin' : 'Log in';
+      box.classList.remove('show');
+
+      if (!$('email').value.trim() || !$('password').value) {
+        box.textContent = 'Please enter your email and password.';
+        box.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true; btn.classList.add('loading'); btn.textContent = 'Logging in…';
+      try {
+        const data = await api('/login', { method: 'POST', body: JSON.stringify({
+          email: $('email').value.trim(), password: $('password').value }) });
+
+        const role = data.user.role;
+        const isStaffRole = role === 'staff' || role === 'admin';
+
+        if (mode === 'staff' && !isStaffRole) {
+          revoke(data.token);
+          throw new Error('This is a student account. Use the Student tab to log in.');
+        }
+        if (mode === 'student' && isStaffRole) {
+          revoke(data.token);
+          throw new Error('This is a staff or admin account. Use the Staff / Admin tab to log in.');
+        }
+
+        setAuth(data.token, data.user);
+        // play the welcome animation, then go to the right dashboard
+        playWelcome(data.user, role, btn);
+      } catch (err) {
+        box.textContent = err.message;
+        box.classList.add('show');
+        btn.disabled = false; btn.classList.remove('loading'); btn.textContent = idle;
+      }
+    });
+
+    // ---------- Forgot password ----------
+    function openForgot() {
+      // Debug: Check if elements exist
+      const modal = $('forgotModal');
+      const back = $('forgotBack');
+
+      if (!modal || !back) {
+        console.error('Forgot password elements not found');
+        return;
+      }
+
+      // Set display first
+      modal.style.display = 'block';
+      back.style.display = 'block';
+
+      // Use requestAnimationFrame for smooth transition
+      requestAnimationFrame(() => {
+        // Check if elements are still in DOM (in case of race condition)
+        if (modal && back) {
+          modal.style.opacity = '1';
+          modal.style.pointerEvents = 'auto';
+          back.style.opacity = '1';
+          back.style.pointerEvents = 'auto';
+
+          // Debug: Check if transition completed
+          console.log('Modal display set, waiting for transition...');
+        }
+      });
+
+      // Focus the email field after a short delay
+      setTimeout(() => {
+        const emailInput = $('forgotEmail');
+        if (emailInput) {
+          emailInput.focus();
+        }
+      }, 100);
+    }
+    function closeForgot() {
+      $('forgotModal').style.opacity = '0';
+      $('forgotModal').style.pointerEvents = 'none';
+      $('forgotBack').style.opacity = '0';
+      $('forgotBack').style.pointerEvents = 'none';
+      setTimeout(() => {
+        $('forgotModal').style.display = 'none';
+        $('forgotBack').style.display = 'none';
+        $('forgotForm').reset();
+        $('forgotError').classList.remove('show');
+        $('forgotError').textContent = '';
+        $('forgotSuccess').classList.remove('show');
+        $('forgotSuccess').textContent = '';
+      }, 200);
+    }
+    $('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('forgotBtn'), err = $('forgotError'), succ = $('forgotSuccess');
+      err.classList.remove('show');
+      succ.classList.remove('show');
+      const identifier = $('forgotEmail').value.trim();
+      if (!identifier) {
+        err.textContent = 'Enter your email or student number.';
+        err.classList.add('show');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const res = await api('/password/forgot', { method: 'POST', body: JSON.stringify({ email: identifier }) });
+        succ.textContent = res.message || 'If the account exists, a reset link has been sent.';
+        succ.classList.add('show');
+        $('forgotForm').reset();
+      } catch (ex) {
+        err.textContent = ex.message || 'Request failed.';
+        err.classList.add('show');
+      }
+      btn.disabled = false; btn.textContent = 'Send reset link';
+    });
+
+    // ---------- Reset password (from URL token) ----------
+    function initResetForm() {
+      const params = new URLSearchParams(location.search);
+      const token = params.get('reset');
+      const email = params.get('email');
+
+      console.log('initResetForm running. Token:', token, 'Email:', email);
+
+      if (!token || token === 'success') {
+          console.log('No valid reset token found, skipping reset form.');
+          return;
+      }
+
+      console.log('Reset token detected, initializing reset form.');
+
+      // Hide login form, show reset form
+      $('loginForm').style.display = 'none';
+
+      // ... rest of the form initialization code ...
+      const box = document.createElement('div');
+      box.className = 'box';
+      box.style.maxWidth = '440px';
+      box.innerHTML = `
+        <h2 style="margin:0 0 6px;font-size:1.7rem">Set new password</h2>
+        <p class="sub" style="margin:0 0 1.3rem">Your reset link is valid for 60 minutes.</p>
+        <div class="alert" id="resetError" role="alert" style="margin-bottom:1rem"></div>
+        <form id="resetForm" novalidate>
+          <input type="hidden" id="resetToken" value="${esc(token)}">
+          <input type="hidden" id="resetEmail" value="${esc(email || '')}">
+          <div class="field">
+            <label for="resetPassword">New password</label>
+            <div class="inp pw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input id="resetPassword" type="password" placeholder="At least 8 chars, letter & number" required autocomplete="new-password" minlength="8">
+              <button type="button" class="eye" aria-label="Show password"><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="resetConfirm">Confirm password</label>
+            <div class="inp pw"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <input id="resetConfirm" type="password" placeholder="Repeat your new password" required autocomplete="new-password" minlength="8">
+              <button type="button" class="eye" aria-label="Show password"><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+            </div>
+          </div>
+          <button class="go" type="submit" id="resetBtn" style="margin-top:.4rem">Update password</button>
+        </form>
+        <p style="text-align:center;margin:1rem 0 0;font-size:.85rem;color:var(--mu)"><a href="/login.html">← Back to login</a></p>
+      `;
+      $('loginForm').parentNode.insertBefore(box, $('loginForm').nextSibling);
+
+      // Eye toggles for reset form
+      box.querySelectorAll('.eye').forEach(btn => {
+        btn.onclick = () => {
+          const inp = btn.previousElementSibling;
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          btn.classList.toggle('shown', show);
+          btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        };
+      });
+
+      box.querySelector('#resetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = box.querySelector('#resetBtn'), err = box.querySelector('#resetError');
+        err.classList.remove('show');
+        const pw = box.querySelector('#resetPassword').value;
+        const pw2 = box.querySelector('#resetConfirm').value;
+        const token = box.querySelector('#resetToken').value;
+        const email = box.querySelector('#resetEmail').value;
+
+        if (pw.length < 8) {
+          err.textContent = 'Password must be at least 8 characters.';
+          err.classList.add('show');
+          return;
+        }
+        if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) {
+          err.textContent = 'Password must contain at least one letter and one number.';
+          err.classList.add('show');
+          return;
+        }
+        if (pw !== pw2) {
+          err.textContent = 'Passwords do not match.';
+          err.classList.add('show');
+          return;
+        }
+
+        btn.disabled = true; btn.textContent = 'Updating…';
+        try {
+          const res = await api('/password/reset', { method: 'POST', body: JSON.stringify({ token, email, password: pw, password_confirmation: pw2 }) });
+          // Success - redirect to login with message
+          window.location.href = '/login.html?reset=success';
+        } catch (ex) {
+          err.textContent = ex.message || 'Reset failed. The link may have expired.';
+          err.classList.add('show');
+          btn.disabled = false; btn.textContent = 'Update password';
+        }
+      });
+    }
+
+    // Check for success message from reset
+    if (new URLSearchParams(location.search).get('reset') === 'success') {
+      const box = $('error');
+      box.textContent = 'Password updated. Please log in with your new password.';
+      box.style.background = '#dcfce7';
+      box.style.color = '#166534';
+      box.style.borderColor = '#86efac';
+      box.classList.add('show');
+      // Clean URL
+      history.replaceState(null, '', '/login.html');
+    }
+
+    initResetForm();
+  </script>
+</body>
+</html>

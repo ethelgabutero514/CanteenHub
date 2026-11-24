@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanteenHub - Student</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'><circle cx='36' cy='36' r='36' fill='%230f9d3a'/><path d='M16 40h40a20 20 0 0 1-40 0z' fill='white'/><path d='M27 33q-5-7 0-14M36 33q-5-7 0-14M45 33q-5-7 0-14' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+  :root { --g:#0f9d3a; --gd:#0b7a2d; --gl:#e3f3e7; --bg:#f4f5f7; --tx:#111827; --mu:#6b7280; --ln:#e5e7eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: 'Nunito', system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--tx); }
+  button { font: inherit; cursor: pointer; }
+  .app { display:grid; grid-template-columns: 250px 1fr; min-height:100vh; }
+
+  /* sidebar */
+  .side { background:linear-gradient(175deg,#0f9d3a 0%,#0b7a2d 55%,#064d1c 100%); color:#fff; padding:22px 16px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; overflow:hidden; }
+  .side::after { content:''; position:absolute; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,.06); right:-110px; bottom:-90px; pointer-events:none; }
+  .logo { display:flex; align-items:center; gap:12px; margin:0 6px 18px; }
+  .logo span { background:#fff; border-radius:14px; width:42px; height:42px; display:grid; place-items:center; font-size:1.3rem; box-shadow:0 4px 12px rgba(0,0,0,.2); }
+  .logo div { font-weight:800; font-size:1.15rem; line-height:1.15; }
+  .logo small { display:block; font-weight:500; font-size:.72rem; opacity:.75; letter-spacing:.04em; }
+  .wal { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:14px 16px; margin-bottom:12px; backdrop-filter:blur(4px); }
+  .wal small { display:block; font-size:.72rem; opacity:.8; letter-spacing:.04em; text-transform:uppercase; }
+  .wal b { display:block; font-size:1.7rem; margin-top:4px; }
+  .lbl { font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; opacity:.6; margin:8px 10px 6px; }
+  .side nav a { display:flex; align-items:center; gap:12px; padding:.55rem .7rem; border-radius:14px; color:rgba(255,255,255,.85); text-decoration:none; font-weight:600; margin-bottom:4px; transition:.15s; }
+  .side nav a i { width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,.14); display:grid; place-items:center; font-style:normal; }
+  .side nav a em { margin-left:auto; background:#fbbf24; color:#78350f; border-radius:999px; font-size:.72rem; font-style:normal; font-weight:800; padding:2px 9px; }
+  .side nav a:not(.on):hover { background:rgba(255,255,255,.1); }
+  .side nav a.on { background:#fff; color:var(--gd); box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  .side nav a.on i { background:var(--gl); }
+  .tip { margin-top:auto; background:rgba(0,0,0,.18); border-radius:14px; padding:12px 14px; font-size:.8rem; display:grid; gap:2px; position:relative; z-index:1; }
+  .tip b { font-size:.85rem; } .tip span { opacity:.8; }
+  .out { display:flex; align-items:center; justify-content:center; gap:10px; padding:.7rem 1rem; margin-top:8px; color:#fff; text-decoration:none; font-weight:700; border-radius:12px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); position:relative; z-index:1; }
+  .out:hover { background:rgba(255,255,255,.24); }
+
+  /* top bar */
+  .top { background:#fff; border-radius:16px; margin:18px 18px 0; padding:12px 18px; display:flex; align-items:center; gap:14px; }
+  .search { flex:1; max-width:380px; padding:.65rem 1rem; border:1px solid var(--ln); background:var(--bg); border-radius:999px; font:inherit; color:var(--tx); }
+  .sp { flex:1; }
+  .pill { display:none; background:var(--gl); color:var(--gd); font-weight:700; border-radius:999px; padding:.45rem .9rem; font-size:.9rem; }
+  .who { display:flex; align-items:center; gap:10px; }
+  .who i { width:38px; height:38px; border-radius:50%; background:var(--g); color:#fff; display:grid; place-items:center; font-style:normal; font-weight:700; }
+  .who small { display:block; font-size:.68rem; color:var(--mu); }
+  .who b { font-size:.95rem; }
+  .cartbtn { display:none; border:0; background:var(--g); color:#fff; border-radius:999px; padding:.55rem 1rem; font-weight:700; }
+
+  /* layout */
+  .cols { display:grid; grid-template-columns: 1fr 340px; gap:18px; padding:18px; align-items:start; }
+  .cols.one { grid-template-columns: 1fr; }
+  .card { background:#fff; border-radius:16px; padding:20px; }
+
+  /* banner + categories */
+  .banner { background:linear-gradient(120deg,#12b045 0%,#0b7a2d 72%); color:#fff; border-radius:16px; padding:28px 32px; display:flex; justify-content:space-between; align-items:center; gap:16px; overflow:hidden; }
+  .banner h1 { margin:0 0 8px; font-size:1.85rem; line-height:1.25; max-width:420px; color:#fff; }
+  .banner p { margin:0 0 16px; color:rgba(255,255,255,.9); max-width:420px; font-size:.9rem; }
+  .banner .go { background:#fff; color:var(--gd); border:0; border-radius:10px; padding:.65rem 1.1rem; font-weight:700; }
+  .chip { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); padding:.3rem .8rem; border-radius:999px; font-size:.8rem; font-weight:700; margin-bottom:12px; }
+  .banner .art { position:relative; width:215px; height:190px; flex:none; }
+  .art .hp { position:absolute; right:12px; top:0; width:180px; height:180px; filter:drop-shadow(0 14px 16px rgba(0,0,0,.3)); }
+  .art .f1 { position:absolute; left:-4px; bottom:8px; width:62px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+  .art .f2 { position:absolute; right:-6px; bottom:-4px; width:54px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+  h2.sec { margin:24px 0 12px; font-size:1.2rem; }
+  .cats { display:flex; flex-wrap:wrap; gap:10px; }
+  .cat { display:inline-flex; align-items:center; gap:8px; border:0; background:#fff; border-radius:999px; padding:.5rem 1.1rem .5rem .5rem; font-weight:600; color:var(--tx); box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  .cat i { width:32px; height:32px; border-radius:50%; background:transparent; display:grid; place-items:center; font-style:normal; font-weight:800; color:var(--gd); }
+  .cat i svg { width:30px; height:30px; }
+  .cat.on { background:var(--g); color:#fff; }
+  .cat.on i { background:rgba(255,255,255,.92); }
+  .cat.on i svg { width:26px; height:26px; }
+
+  /* product cards */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+  .prod { background:#fff; border:1px solid #eef0f3; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s; }
+  .prod:hover { transform:translateY(-3px); box-shadow:0 12px 26px rgba(15,157,58,.14); }
+  .prod.soldout { opacity:.55; }
+  .pic { background:#f6f7f9; height:150px; position:relative; display:grid; place-items:center; }
+  .pic svg { width:112px; height:112px; filter:drop-shadow(0 8px 8px rgba(60,40,10,.2)); transition:transform .2s; }
+  .prod:hover .pic svg { transform:scale(1.06) rotate(-4deg); }
+  .bdg { position:absolute; top:10px; left:10px; background:#fff; color:#b45309; font-size:.7rem; font-weight:800; padding:3px 9px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  .bdg.gray { color:#6b7280; }
+  .pb { padding:12px 14px 14px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .pb b { font-size:.92rem; }
+  .pb p { margin:0; font-size:.75rem; color:var(--mu); min-height:2.1em; }
+  .pf { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+  .price { font-weight:800; font-size:1.15rem; color:var(--gd); }
+  .stock { font-size:.7rem; color:var(--mu); }
+  .plus { width:36px; height:36px; border-radius:50%; border:0; background:var(--g); color:#fff; font-size:1.4rem; line-height:1; box-shadow:0 4px 10px rgba(15,157,58,.35); }
+  .plus:disabled { background:#d1d5db; cursor:not-allowed; box-shadow:none; }
+  .step { display:flex; align-items:center; gap:8px; }
+  .step button { width:28px; height:28px; border-radius:50%; border:1px solid var(--ln); background:#fff; color:var(--tx); font-size:1rem; line-height:1; }
+  .step button.p { background:var(--g); border-color:var(--g); color:#fff; }
+  .step span { min-width:18px; text-align:center; font-weight:700; font-size:.9rem; }
+
+  /* order details panel */
+  .panel { background:#fff; border-radius:16px; padding:20px; position:sticky; top:18px; max-height:calc(100vh - 36px); display:flex; flex-direction:column; }
+  .panel h3 { margin:0; font-size:1.15rem; }
+  .ph { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .ph small { color:var(--mu); }
+  .seg { display:flex; gap:8px; margin-bottom:12px; }
+  .seg button { border:0; background:var(--bg); border-radius:999px; padding:.45rem 1rem; font-weight:600; color:var(--tx); }
+  .seg button.on { background:var(--g); color:#fff; }
+  .plist { overflow-y:auto; display:grid; gap:10px; margin-bottom:12px; min-height:60px; }
+  .pl { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--ln); border-radius:14px; padding:10px; }
+  .pl .t { width:48px; height:48px; border-radius:10px; background:transparent; display:grid; place-items:center; flex:none; }
+  .pl .t svg { width:44px; height:44px; }
+  .pl .i { flex:1; min-width:0; }
+  .pl .i b { display:block; font-size:.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl .i span { font-weight:800; font-size:.9rem; }
+  .empty { color:var(--mu); text-align:center; padding:1.2rem .5rem; font-size:.9rem; }
+  .fld { width:100%; padding:.65rem; border:1px solid var(--ln); border-radius:10px; font:inherit; background:#fff; color:var(--tx); margin-bottom:8px; }
+  .row2 { display:flex; justify-content:space-between; font-size:.85rem; color:var(--mu); margin:4px 0; }
+  .row2.tot { color:var(--tx); font-weight:800; font-size:1.05rem; border-top:1px dashed var(--ln); padding-top:10px; margin-top:8px; }
+  .row2.tot span:last-child { color:var(--g); }
+  .chk { width:100%; margin-top:12px; padding:.85rem; border:0; border-radius:12px; background:var(--g); color:#fff; font-weight:700; }
+  .chk:disabled { background:#cbd5e1; cursor:not-allowed; }
+  .err { color:#b3261e; font-size:.85rem; margin-top:8px; }
+
+  /* orders page */
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .row h2 { margin:0; }
+  .ghost { background:var(--bg); border:0; border-radius:10px; padding:.5rem .9rem; font-weight:600; color:var(--tx); }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .tab { display:inline-flex; gap:8px; align-items:center; border:1px solid var(--ln); background:#fff; border-radius:999px; padding:.45rem .9rem; font-weight:600; color:#374151; }
+  .tab em { font-style:normal; font-size:.75rem; background:var(--bg); border-radius:999px; padding:1px 7px; }
+  .tab.on { background:var(--g); border-color:var(--g); color:#fff; }
+  .tab.on em { background:rgba(255,255,255,.25); }
+
+  /* order cards: equal height per row, every section in the same place */
+  .ogrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; align-items:stretch; }
+  .oc { --c:#9ca3af; height:100%; border:1px solid var(--ln); border-left:5px solid var(--c); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; background:#fff; }
+  .oc.st-pending{--c:#f59e0b} .oc.st-paid{--c:var(--g)} .oc.st-preparing{--c:#2563eb} .oc.st-ready{--c:#7c3aed} .oc.st-claimed{--c:#6b7280} .oc.st-cancelled{--c:#dc2626;opacity:.85}
+  .ot { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .oid { font-weight:800; font-size:1.05rem; }
+  .odate { font-size:.8rem; color:var(--mu); margin-top:2px; }
+  .opill { font-size:.75rem; font-weight:700; padding:.25rem .65rem; border-radius:999px; color:var(--c); background:color-mix(in srgb, var(--c) 14%, #fff); white-space:nowrap; height:fit-content; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:.75rem; background:var(--bg); border-radius:8px; padding:.2rem .55rem; color:#374151; }
+  .slot { min-height:48px; display:flex; align-items:center; }
+  .slot .track, .slot .note { width:100%; margin:0; }
+  .track { display:flex; }
+  .ts { flex:1; text-align:center; position:relative; font-size:.68rem; color:#9ca3af; }
+  .ts i { display:block; width:12px; height:12px; border-radius:50%; background:var(--ln); margin:0 auto 4px; position:relative; z-index:1; }
+  .ts::before { content:''; position:absolute; top:5px; left:-50%; width:100%; height:2px; background:var(--ln); }
+  .ts:first-child::before { display:none; }
+  .ts.done, .ts.cur { color:var(--g); } .ts.done i, .ts.cur i, .ts.done::before, .ts.cur::before { background:var(--g); }
+  .ts.cur { font-weight:700; } .ts.cur i { box-shadow:0 0 0 4px rgba(15,157,58,.18); }
+  .note { font-size:.85rem; border-radius:10px; padding:.6rem .75rem; background:#fef3c7; color:#92400e; }
+  .note.bad { background:#fee2e2; color:#991b1b; }
+  .oitems { flex:1; border-top:1px dashed var(--ln); padding-top:10px; display:grid; gap:8px; align-content:start; }
+  .ol { display:flex; justify-content:space-between; align-items:center; font-size:.9rem; gap:10px; }
+  .ol b { white-space:nowrap; font-weight:600; }
+  .oi { display:flex; align-items:center; gap:10px; min-width:0; }
+  .oe { width:34px; height:34px; border-radius:10px; background:transparent; display:grid; place-items:center; flex:none; font-style:normal; }
+  .oe svg { width:32px; height:32px; }
+  .ototal { display:flex; justify-content:space-between; font-weight:800; border-top:1px dashed var(--ln); padding-top:10px; }
+  .ofoot { display:grid; gap:10px; }
+  .acts { display:flex; gap:8px; }
+  .btn { flex:1; padding:.65rem; border-radius:10px; font-weight:700; border:0; }
+  .btn.pay { background:var(--g); color:#fff; }
+  .btn.del { background:#fff; color:#b3261e; border:1px solid #fca5a5; }
+  .btn.del:hover { background:#fee2e2; }
+  .oqr { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; background:#f8fafc; border:1px solid var(--ln); border-radius:12px; padding:12px; }
+  .oqr .qrbox { background:#fff; padding:6px; border-radius:10px; line-height:0; border:1px solid var(--ln); }
+  .oqr .qtxt { display:grid; gap:8px; justify-items:start; }
+  .oqr small { color:var(--mu); font-size:.78rem; line-height:1.35; }
+  .copy { padding:.4rem .9rem; border-radius:10px; border:1px solid #d1d5db; background:#fff; font-weight:600; font-size:.85rem; }
+  .oempty { text-align:center; padding:2.5rem 1rem; color:var(--mu); } .oempty div { font-size:2.2rem; }
+
+  /* payment card (modal) */
+  .paymodal { position:fixed; left:50%; top:50%; transform:translate(-50%,-46%); z-index:80; width:440px; max-width:94vw; background:#fff; border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:.2s; overflow:hidden; display:flex; flex-direction:column; }
+  .paymodal.open { opacity:1; pointer-events:auto; transform:translate(-50%,-50%); }
+  .pmh { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--ln); }
+  .pmh b { font-size:1.05rem; }
+  .pmx { border:0; background:var(--bg); width:34px; height:34px; border-radius:10px; font-size:1rem; color:var(--tx); }
+  .pmf { width:100%; height:min(420px, 62vh); border:0; display:block; background:#fff; }
+  .pmn { padding:10px 18px 14px; font-size:.8rem; color:var(--mu); text-align:center; }
+
+  /* toast + backdrop */
+  .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); z-index:90; max-width:90vw; padding:.8rem 1.1rem; border-radius:12px; color:#fff; font-weight:600; opacity:0; pointer-events:none; transition:.2s; }
+  .toast.show { opacity:1; transform:translate(-50%,0); } .toast.ok{background:var(--g)} .toast.bad{background:#b3261e}
+  .back { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:50; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .back.open { opacity:1; pointer-events:auto; }
+  .back.pay { z-index:70; }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #86efac; outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce) { .prod, .pic svg { transition:none; } .prod:hover, .prod:hover .pic svg { transform:none; } }
+
+  /* ===== goodbye animation (shown when logging out) ===== */
+  .bye { position:fixed; inset:0; z-index:300; display:grid; place-items:center; text-align:center; color:#fff; overflow:hidden;
+    background:linear-gradient(160deg,#12b045 0%,#0b7a2d 55%,#064d1c 100%);
+    clip-path:circle(0 at var(--x,50%) var(--y,50%)); pointer-events:none; visibility:hidden;
+    transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s .7s; }
+  .bye.show { clip-path:circle(150% at var(--x,50%) var(--y,50%)); pointer-events:auto; visibility:visible;
+    transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s; }
+  .bye::before, .bye::after { content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); pointer-events:none; }
+  .bye::before { width:560px; height:560px; right:-200px; bottom:-220px; }
+  .bye::after { width:380px; height:380px; left:-140px; top:-160px; }
+  .bcard { position:relative; z-index:1; padding:24px; opacity:0; transform:translateY(16px); }
+  .bye.show .bcard { animation:byeRise .6s .35s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes byeRise { to { opacity:1; transform:none; } }
+  .bring { position:relative; width:120px; height:120px; margin:0 auto 22px; display:grid; place-items:center; border-radius:50%;
+    background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.6); }
+  .bring::before, .bring::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.55); opacity:0; }
+  .bye.show .bring::before { animation:byeRipple 1.6s .8s ease-out infinite; }
+  .bye.show .bring::after { animation:byeRipple 1.6s 1.4s ease-out infinite; }
+  @keyframes byeRipple { 0% { transform:scale(.8); opacity:.8; } 100% { transform:scale(1.9); opacity:0; } }
+  .bwave { font-size:3.6rem; line-height:1; display:block; transform-origin:70% 75%; }
+  .bye.show .bwave { animation:byeWave 1.2s .8s ease-in-out 2; }
+  @keyframes byeWave { 0%,100% { transform:rotate(0); } 15% { transform:rotate(16deg); } 30% { transform:rotate(-10deg); } 45% { transform:rotate(16deg); } 60% { transform:rotate(-8deg); } 75% { transform:rotate(12deg); } }
+  .bcard h2 { margin:0 0 8px; font-size:2.1rem; color:#fff; }
+  .bcard p { margin:0 0 26px; color:rgba(255,255,255,.88); font-size:1.05rem; }
+  .bbar { width:220px; height:6px; margin:0 auto; border-radius:99px; background:rgba(255,255,255,.22); overflow:hidden; }
+  .bbar i { display:block; height:100%; width:100%; border-radius:99px; background:#fff; }
+  .bye.show .bbar i { animation:byeDrain 1.35s .45s ease-in-out forwards; }
+  @keyframes byeDrain { to { width:0; } }
+  @media (prefers-reduced-motion:reduce) {
+    .bye, .bye.show { transition:none; }
+    .bye.show .bcard { animation:none; opacity:1; transform:none; }
+    .bye.show .bring::before, .bye.show .bring::after, .bye.show .bwave, .bye.show .bbar i { animation:none; }
+    .bye.show .bbar i { width:0; }
+  }
+
+  /* small screens */
+  @media (max-width:1100px) {
+    .cols { grid-template-columns:1fr; }
+    .cartbtn { display:inline-block; }
+    .panel { position:fixed; top:0; right:0; bottom:0; width:360px; max-width:100vw; max-height:none; border-radius:0; z-index:60; transform:translateX(100%); transition:transform .25s; }
+    .panel.open { transform:translateX(0); }
+  }
+  @media (max-width:760px) {
+    .app { grid-template-columns:1fr; }
+    .side { position:static; height:auto; flex-direction:row; align-items:center; padding:10px 14px; flex-wrap:wrap; gap:8px; }
+    .side::after, .wal, .tip, .lbl { display:none; }
+    .logo { margin:0 auto 0 0; } .logo small { display:none; }
+    .side nav { display:flex; gap:6px; } .side nav a { margin:0; padding:.4rem .7rem; } .side nav a i { display:none; }
+    .out { margin:0; padding:.5rem .8rem; }
+    .pill { display:inline-block; }
+    .banner .art { display:none; } .who small, .who b { display:none; }
+    .ogrid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span><svg width="30" height="30" viewBox="0 0 72 72" role="img" aria-label="CanteenHub logo"><path d="M14 40h44a22 22 0 0 1-44 0z" fill="#0f9d3a"/><path d="M26 33q-5-7 0-14M36 33q-5-7 0-14M46 33q-5-7 0-14" stroke="#0f9d3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><div>CanteenHub<small>Student</small></div></div>
+
+    <div class="wal"><small>Wallet balance</small><b id="walAmt">PHP 0.00</b></div>
+
+    <div class="lbl">Main</div>
+    <nav>
+      <a href="#menu" class="on"><i>🍛</i>Menu</a>
+      <a href="#orders"><i>🧾</i>My orders<em id="navBadge" hidden>0</em></a>
+    </nav>
+
+    <div class="tip">⏰ <b>Pickup hours</b><span>7:00 AM – 5:00 PM</span></div>
+    <a class="out" id="logoutBtn" href="#" onclick="startLogout(this);return false">⎋ Log out</a>
+  </aside>
+
+  <div>
+    <header class="top">
+      <input id="search" class="search" type="search" placeholder="Search product…" oninput="onSearch(this.value)">
+      <span class="sp"></span>
+      <span class="pill" id="wallet"></span>
+      <button class="cartbtn" onclick="openPanel()">🛒 <span id="cbCount">0</span></button>
+      <div class="who"><i id="av"></i><div><small>Welcome back!</small><b id="who"></b></div></div>
+    </header>
+
+    <div class="cols" id="cols">
+      <main>
+        <section data-v="menu">
+          <div class="banner">
+            <div>
+              <span class="chip" id="featured" hidden></span>
+              <h1>Hungry? Order ahead and skip the line</h1>
+              <p>Pick your meal, pay with your wallet or GCash, and show your QR code at the counter.</p>
+              <button class="go" onclick="document.getElementById('cats').scrollIntoView({behavior:'smooth'})">Explore menu</button>
+            </div>
+            <div class="art" id="heroArt"></div>
+          </div>
+          <h2 class="sec" id="cats-h">Categories</h2>
+          <div class="cats" id="cats"></div>
+          <h2 class="sec">Menu</h2>
+          <div id="menu">Loading…</div>
+        </section>
+
+        <section class="card" data-v="orders">
+          <div class="row"><h2>🧾 My orders</h2><button class="ghost" onclick="loadOrders()">Refresh</button></div>
+          <div id="orderTabs" class="tabs"></div>
+          <div id="orders">Loading…</div>
+        </section>
+      </main>
+
+      <aside class="panel" id="panel" data-v="menu">
+        <div class="ph"><h3>Order Details</h3><small id="pcount">0 items</small></div>
+        <div class="seg"><button id="t_walk_in" class="on" onclick="setType('walk_in')">Walk-in</button><button id="t_pre_order" onclick="setType('pre_order')">Pre-order</button></div>
+        <div class="plist" id="cart"></div>
+        <select id="pay" class="fld"><option value="wallet">Pay with Wallet</option><option value="gcash_mock">Pay with GCash (mock)</option></select>
+        <div id="pickRow" style="display:none"><label class="row2" for="pickup">Pickup time (07:00-17:00)</label><input id="pickup" class="fld" type="datetime-local"></div>
+        <div class="row2"><span>Items</span><span id="items">0</span></div>
+        <div class="row2 tot"><span>Total</span><span id="total">PHP 0.00</span></div>
+        <button class="chk" id="checkout" disabled>Checkout</button>
+        <div class="err" id="msg"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="back" id="back" onclick="closePanel()"></div>
+
+<!-- GCash payment card: the mock checkout page opens inside this card, on the same page -->
+<div class="back pay" id="payBack" onclick="closePay()"></div>
+<div class="paymodal" id="payModal" role="dialog" aria-label="GCash payment">
+  <div class="pmh"><b id="payTitle">Pay with GCash</b><button class="pmx" onclick="closePay()" aria-label="Close">✕</button></div>
+  <iframe class="pmf" id="payFrame" title="GCash checkout" src="about:blank"></iframe>
+  <div class="pmn">Approve or decline here. This card closes by itself when the payment is done.</div>
+</div>
+
+<!-- Goodbye animation: shown when logging out, then logout() runs -->
+<div class="bye" id="bye" aria-hidden="true">
+  <div class="bcard">
+    <div class="bring"><span class="bwave" aria-hidden="true">👋</span></div>
+    <h2 id="bTitle">See you soon!</h2>
+    <p id="bSub">Logging you out…</p>
+    <div class="bbar"><i></i></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/app.js"></script>
+<script>
+const auth = requireRole(['student']);
+const $ = id => document.getElementById(id);
+let menu = [], cart = {}, activeCat = -1, query = '', otype = 'walk_in', cheap = false;
+let hadPending = false, hasActive = false, loadingOrders = false, ordersCache = [], ordFilter = 'all';
+let payOrderId = null;   // the order whose payment card is open
+let notifiedReady = new Set();   // order IDs already notified as 'ready'
+let soundOn = true, actx = null;
+let loggingOut = false;
+
+// ---------- illustrated food (inline SVG, top-down plates) ----------
+const PLATE = '<circle cx="50" cy="50" r="46" fill="#fff" stroke="#e5e7eb" stroke-width="2"/><circle cx="50" cy="50" r="36" fill="#f8fafc" stroke="#eef0f3"/>';
+const svg = (inner, plate) => '<svg class="food" viewBox="0 0 100 100" aria-hidden="true">' + (plate === false ? '' : PLATE) + inner + '</svg>';
+const DISH = {
+  adobo: () => svg('<circle cx="37" cy="54" r="17" fill="#fff" stroke="#e5e7eb"/><g fill="#7a3e1f"><rect x="54" y="30" width="18" height="14" rx="6" transform="rotate(20 63 37)"/><rect x="58" y="52" width="16" height="13" rx="6" transform="rotate(-15 66 58)"/><rect x="46" y="68" width="14" height="11" rx="5"/></g><path d="M60 44c6-7 13-5 15-1-6 5-11 5-15 1z" fill="#3f8f4a"/>'),
+  chicken: () => svg('<circle cx="34" cy="52" r="15" fill="#fff" stroke="#e5e7eb"/><g fill="#d9893a" stroke="#b9691f" stroke-width="1.5"><ellipse cx="62" cy="40" rx="14" ry="10" transform="rotate(-30 62 40)"/><ellipse cx="64" cy="62" rx="13" ry="9" transform="rotate(25 64 62)"/></g><circle cx="36" cy="74" r="7" fill="#8a5a2b"/>'),
+  sinigang: () => svg('<circle cx="50" cy="50" r="30" fill="#f3e3c3" stroke="#d6c39d" stroke-width="2"/><circle cx="50" cy="50" r="24" fill="#e9b949"/><rect x="37" y="38" width="14" height="10" rx="4" fill="#f0c9a8"/><circle cx="61" cy="58" r="6" fill="#e0452f"/><path d="M36 58c8-8 14-4 16 2-8 6-12 6-16-2z" fill="#4c9a49"/>'),
+  siomai: () => svg('<g fill="#f2c15b" stroke="#d9a02f" stroke-width="1.5"><circle cx="38" cy="40" r="14"/><circle cx="64" cy="44" r="14"/><circle cx="50" cy="66" r="14"/></g><g fill="#e8742a"><circle cx="38" cy="40" r="4"/><circle cx="64" cy="44" r="4"/><circle cx="50" cy="66" r="4"/></g>'),
+  banana: () => svg('<g stroke="#b9741a" stroke-width="1.5" fill="#e6a23a"><rect x="24" y="38" width="52" height="14" rx="7" transform="rotate(-28 50 45)"/><rect x="24" y="54" width="52" height="14" rx="7" transform="rotate(-28 50 61)"/></g><path d="M20 76L80 30" stroke="#c7a46a" stroke-width="2.5" stroke-linecap="round"/><g fill="#7a4a17"><circle cx="44" cy="46" r="2"/><circle cx="58" cy="40" r="2"/><circle cx="50" cy="66" r="2"/><circle cx="64" cy="58" r="2"/></g>'),
+  tea: () => svg('<circle cx="50" cy="50" r="38" fill="#fff" stroke="#e5e7eb" stroke-width="2"/><circle cx="50" cy="50" r="31" fill="#b9722f"/><circle cx="50" cy="50" r="26" fill="#d89a52"/><g fill="#fff" opacity=".7"><rect x="36" y="38" width="12" height="12" rx="3"/><rect x="54" y="48" width="12" height="12" rx="3"/></g><g fill="#3b2418"><circle cx="42" cy="62" r="3"/><circle cx="50" cy="66" r="3"/><circle cx="58" cy="66" r="3"/></g><circle cx="62" cy="34" r="5" fill="#e0453a"/><circle cx="62" cy="34" r="2" fill="#7a1f19"/>', false),
+  water: () => svg('<circle cx="50" cy="50" r="36" fill="#cfe9ff" stroke="#9fd0fb" stroke-width="2"/><circle cx="50" cy="50" r="22" fill="#e6f4ff"/><circle cx="50" cy="50" r="12" fill="#2f8ef0"/><circle cx="50" cy="50" r="7" fill="#5aa9f6"/><path d="M28 36a26 26 0 0 1 16-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>', false),
+  flan: () => svg('<circle cx="50" cy="50" r="28" fill="#c06a22"/><circle cx="50" cy="50" r="21" fill="#f4bf5a"/><path d="M38 40a16 16 0 0 1 12-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'),
+  plate: () => svg('<circle cx="50" cy="50" r="14" fill="none" stroke="#cbd5e1" stroke-width="3"/>')
+};
+const IMG = [[/adobo/i,'adobo'],[/fried|chicken/i,'chicken'],[/sinigang|soup/i,'sinigang'],[/siomai|dumpling/i,'siomai'],[/banana|cue/i,'banana'],[/tea/i,'tea'],[/water/i,'water'],[/flan|leche|cake/i,'flan']];
+const CATDISH = { Meals:'adobo', Snacks:'siomai', Drinks:'tea', Desserts:'flan' };
+const TINT = { Meals:'#fff1e6', Snacks:'#fff8e1', Drinks:'#e8f4ff', Desserts:'#fdecf3', x:'#f3f6f4' };
+function art(i, catName) {
+  const f = IMG.find(([r]) => r.test(i.name || ''));
+  if (f) return DISH[f[1]]();
+  return (DISH[CATDISH[catName]] || DISH.plate)();
+}
+// food art for an item that only has a name (used in order receipts)
+function emoByName(name) {
+  const m = menu.find(c => c.items.some(i => i.name === name));
+  return art({ name: name || '' }, m && m.name);
+}
+// hero plate with floating fries + drink
+$('heroArt').innerHTML = DISH.adobo().replace('class="food"', 'class="hp"') +
+  '<svg class="f1" viewBox="0 0 60 60" aria-hidden="true"><g fill="#f5c542"><rect x="14" y="6" width="7" height="30" rx="2" transform="rotate(-8 17 21)"/><rect x="24" y="4" width="7" height="32" rx="2"/><rect x="34" y="6" width="7" height="30" rx="2" transform="rotate(8 37 21)"/></g><path d="M10 30h40l-5 26H15z" fill="#e53935"/></svg>' +
+  '<svg class="f2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2v10" stroke="#e53935" stroke-width="3"/><rect x="12" y="10" width="36" height="8" rx="3" fill="#e53935"/><path d="M14 18h32l-4 38H18z" fill="#fff"/><path d="M16 30h28l-2 26H18z" fill="#ffb3c1"/></svg>';
+
+function toast(t, ok) { const e = $('toast'); e.textContent = t; e.className = 'toast show ' + (ok ? 'ok' : 'bad'); clearTimeout(toast.t); toast.t = setTimeout(() => e.className = 'toast', 5000); }
+function getCheckouts() { try { return JSON.parse(sessionStorage.getItem('checkouts')) || {}; } catch (e) { return {}; } }
+function saveCheckout(id, url) { const a = getCheckouts(); a[id] = url; try { sessionStorage.setItem('checkouts', JSON.stringify(a)); } catch (e) {} }
+function setWallet(v) { $('wallet').textContent = 'Wallet: ' + money(v); $('walAmt').textContent = money(v); }
+if (auth) { $('who').textContent = auth.user.name; $('av').textContent = auth.user.name[0]; setWallet(auth.user.wallet_balance); }
+async function refreshWallet() { try { const m = await api('/me'); const u = m.data || m.user || m; if (u.wallet_balance != null) setWallet(u.wallet_balance); } catch (e) {} }
+
+// ---------- logout with goodbye animation ----------
+function startLogout(btn) {
+  if (loggingOut) return;
+  loggingOut = true;
+
+  // close anything that might be open on top
+  closePanel();
+  if (payOrderId !== null) { payOrderId = null; hidePay(); }
+
+  const w = $('bye'), r = btn.getBoundingClientRect();
+  // the colour floods the screen outward from the Log out button
+  w.style.setProperty('--x', (r.left + r.width / 2) + 'px');
+  w.style.setProperty('--y', (r.top + r.height / 2) + 'px');
+
+  const first = String((auth && auth.user && auth.user.name) || '').trim().split(/\s+/)[0];
+  $('bTitle').textContent = 'See you soon' + (first ? ', ' + first : '') + '!';
+  $('bSub').textContent = 'Logging you out…';
+
+  w.classList.add('show');
+  w.setAttribute('aria-hidden', 'false');
+
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // run the real logout (from app.js) once the animation has played
+  setTimeout(() => { logout(); }, reduce ? 600 : 2000);
+}
+
+// ---------- sound / notification for "ready" ----------
+try { soundOn = localStorage.getItem('studentSound') !== 'off'; } catch (e) {}
+function unlockAudio() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+}
+document.addEventListener('click', unlockAudio);
+function beep() {
+  if (!soundOn || !actx) return;
+  try {
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination); o.type = 'sine';
+    o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(880, t + .1); o.frequency.setValueAtTime(1100, t + .2);
+    g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+    o.start(t); o.stop(t + .6);
+  } catch (e) {}
+}
+function notifyReady(orderId, order) {
+  if (notifiedReady.has(orderId)) return;
+  notifiedReady.add(orderId);
+  beep();
+  toast('🔔 Order #' + orderId + ' is ready for pickup!', true);
+  // Browser notification
+  if (Notification.permission === 'granted') {
+    new Notification('CanteenHub: Order ready', { body: 'Order #' + orderId + ' is ready for pickup!', icon: '/favicon.ico' });
+  } else if (Notification.permission !== 'denied') {
+    Notification.requestPermission().then(p => { if (p === 'granted') notifyReady(orderId, order); });
+  }
+}
+
+// ---------- order panel ----------
+function openPanel() { $('panel').classList.add('open'); $('back').classList.add('open'); }
+function closePanel() { $('panel').classList.remove('open'); $('back').classList.remove('open'); }
+function setType(t) {
+  otype = t;
+  $('t_walk_in').classList.toggle('on', t === 'walk_in');
+  $('t_pre_order').classList.toggle('on', t === 'pre_order');
+  $('pickRow').style.display = t === 'pre_order' ? 'block' : 'none';
+}
+
+// ---------- GCash payment card (same page, no new tab) ----------
+function openPay(id, url) {
+  if (!/^https?:\/\//.test(url || '')) { toast('No payment link found for this order.', false); return; }
+  payOrderId = id;
+  $('payTitle').textContent = 'Pay with GCash · Order #' + id;
+  $('payFrame').src = url;
+  $('payModal').classList.add('open');
+  $('payBack').classList.add('open');
+}
+function hidePay() {
+  $('payModal').classList.remove('open');
+  $('payBack').classList.remove('open');
+  $('payFrame').src = 'about:blank';
+}
+function closePay() { payOrderId = null; hidePay(); loadOrders().catch(() => {}); }
+function payNow(id) { openPay(id, getCheckouts()[id]); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePanel(); if (payOrderId !== null) closePay(); } });
+
+// Called after every orders refresh: closes the card once the order is no longer pending.
+function checkPayment() {
+  if (payOrderId === null) return;
+  const o = ordersCache.find(x => x.id === payOrderId);
+  if (!o || o.status === 'pending') return;
+  payOrderId = null;
+  if (o.status === 'cancelled') toast('Payment was not completed. The order was cancelled.', false);
+  else toast('Payment received! Your QR code is ready below.', true);
+  setTimeout(hidePay, 1200);   // short pause so the student sees the result inside the card
+  refreshWallet();
+}
+setInterval(() => { if (auth && !loggingOut && payOrderId !== null) loadOrders().catch(() => {}); }, 2000);
+
+// ---------- menu ----------
+async function loadMenu() { menu = (await api('/menu')).data; if (activeCat >= menu.length) activeCat = -1; renderCats(); renderMenu(); drawCart(); }
+function renderCats() {
+  const b = (on, fn, icon, label) => '<button class="cat' + (on ? ' on' : '') + '" onclick="' + fn + '"><i>' + icon + '</i>' + label + '</button>';
+  $('cats').innerHTML = b(activeCat === -1, 'setCat(-1)', DISH.plate(), 'All') +
+    menu.map((c, n) => b(activeCat === n, 'setCat(' + n + ')', (DISH[CATDISH[c.name]] || DISH.plate)(), esc(c.name))).join('') +
+    b(cheap, 'toggleCheap()', '₱', 'Under ₱50');
+  // featured chip in the banner: first meal that is in stock
+  const meals = menu.find(c => c.name === 'Meals'), pick = meals && meals.items.find(i => i.stock > 0), el = $('featured');
+  el.hidden = !pick;
+  if (pick) el.textContent = 'Featured: ' + pick.name + ' · ' + money(pick.price);
+}
+function setCat(n) { activeCat = n; renderCats(); renderMenu(); }
+function toggleCheap() { cheap = !cheap; renderCats(); renderMenu(); }
+function onSearch(v) { query = v; if (v) show('menu'); renderMenu(); }
+
+function prod(i, catName) {
+  const q = cart[i.id] || 0, out = i.stock < 1, low = !out && i.stock <= 5;
+  const act = out ? '<button class="plus" disabled aria-label="Sold out">+</button>'
+    : q ? '<div class="step"><button onclick="sub(' + i.id + ')" aria-label="Remove one">−</button><span>' + q + '</span><button class="p" onclick="add(' + i.id + ')" aria-label="Add one">+</button></div>'
+    : '<button class="plus" onclick="add(' + i.id + ')" aria-label="Add ' + esc(i.name) + '">+</button>';
+  const badge = out ? '<span class="bdg gray">Sold out</span>' : low ? '<span class="bdg">Only ' + i.stock + ' left</span>' : '';
+  return '<div class="prod' + (out ? ' soldout' : '') + '"><div class="pic" style="background:' + (TINT[catName] || TINT.x) + '">' + badge + art(i, catName) + '</div>' +
+    '<div class="pb"><b>' + esc(i.name) + '</b><p>' + esc(i.description) + '</p><div class="stock">' + (out || low ? '&nbsp;' : i.stock + ' left') + '</div>' +
+    '<div class="pf"><span class="price">' + money(i.price) + '</span>' + act + '</div></div></div>';
+}
+function renderMenu() {
+  const q = query.trim().toLowerCase();
+  const items = [];
+  menu.forEach((c, n) => {
+    if (activeCat !== -1 && activeCat !== n) return;
+    c.items.forEach(i => {
+      if (cheap && i.price >= 50) return;
+      if (!q || (i.name + ' ' + (i.description || '')).toLowerCase().includes(q)) items.push(prod(i, c.name));
+    });
+  });
+  $('menu').innerHTML = items.length ? '<div class="grid">' + items.join('') + '</div>' : '<div class="card empty">No items match.</div>';
+}
+
+const find = id => menu.flatMap(c => c.items).find(i => i.id === id);
+const catOf = id => (menu.find(c => c.items.some(i => i.id === id)) || {}).name;
+function add(id) { const i = find(id); if (i && (cart[id] || 0) < Math.min(20, i.stock)) cart[id] = (cart[id] || 0) + 1; drawCart(); }
+function sub(id) { if (--cart[id] <= 0) delete cart[id]; drawCart(); }
+
+function drawCart() {
+  const ids = Object.keys(cart).map(Number).filter(id => find(id));
+  let total = 0, count = 0;
+  $('cart').innerHTML = ids.length ? ids.map(id => {
+    const i = find(id); total += i.price * cart[id]; count += cart[id];
+    return '<div class="pl"><div class="t">' + art(i, catOf(id)) + '</div><div class="i"><b>' + esc(i.name) + '</b><span>' + money(i.price * cart[id]) + '</span></div>' +
+      '<div class="step"><button onclick="sub(' + id + ')" aria-label="Remove one">−</button><span>' + cart[id] + '</span><button class="p" onclick="add(' + id + ')" aria-label="Add one">+</button></div></div>';
+  }).join('') : '<div class="empty">Your order is empty.<br>Tap + on a meal to add it.</div>';
+  $('total').textContent = money(total); $('items').textContent = count;
+  $('pcount').textContent = count + (count === 1 ? ' item' : ' items'); $('cbCount').textContent = count;
+  $('checkout').disabled = !ids.length;
+  if (menu.length) renderMenu();
+}
+
+$('checkout').onclick = async () => {
+  $('msg').textContent = '';
+  const body = { order_type: otype, payment_method: $('pay').value, items: Object.entries(cart).map(([id, q]) => ({ menu_item_id: +id, quantity: q })) };
+  if (otype === 'pre_order') {
+    if (!$('pickup').value) { $('msg').textContent = 'Choose a pickup time.'; return; }
+    body.pickup_at = $('pickup').value.replace('T', ' ') + ':00';
+  }
+  $('checkout').disabled = true;
+  try {
+    const r = await api('/orders', { method: 'POST', body: JSON.stringify(body) });
+    cart = {}; drawCart(); closePanel();
+    ordFilter = 'active'; show('orders');
+
+    if (body.payment_method === 'gcash_mock') {
+      const url = r.payment && r.payment.checkout_url;
+      if (url && /^https?:\/\//.test(url)) {
+        saveCheckout(r.data.id, url);
+        openPay(r.data.id, url);          // the payment card opens right here
+      } else {
+        toast('Order #' + r.data.id + ' placed, but no payment link was received. Press Refresh.', true);
+      }
+    } else {
+      toast('Order #' + r.data.id + ' placed and paid. Show the QR at the counter.', true);
+    }
+    await Promise.all([loadMenu(), loadOrders(), refreshWallet()]);
+  } catch (e) { $('msg').textContent = e.message; toast(e.message, false); $('checkout').disabled = false; }
+};
+
+// ---------- orders ----------
+const STEPS = ['Placed', 'Paid', 'Preparing', 'Ready', 'Claimed'];
+const STEP_AT = { pending:0, paid:1, preparing:2, ready:3, claimed:4 };
+const STATUS_ICON = { pending:'⏳', paid:'✅', preparing:'👨‍🍳', ready:'🔔', claimed:'📦', cancelled:'✕' };
+const PAY = { wallet:'Wallet', gcash_mock:'GCash (mock)', cash:'Cash' }, TYPE = { walk_in:'Walk-in', pre_order:'Pre-order' };
+const ACTIVE = ['pending', 'paid', 'preparing', 'ready'];
+const groupOf = o => ACTIVE.includes(o.status) ? 'active' : o.status === 'claimed' ? 'done' : 'cancelled';
+function fmtDate(iso) { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('en-PH', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : ''; }
+function copyCode(b) {
+  const c = b.dataset.code, done = () => { b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy code', 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(c).then(done);
+  else { const x = document.createElement('textarea'); x.value = c; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); done(); }
+}
+function setOrdFilter(f) { ordFilter = f; renderOrders(); }
+
+async function removeOrder(id, status) {
+  let ask;
+  if (status === 'pending') ask = 'Cancel order #' + id + '? Your items will be put back on the menu.';
+  else if (status === 'cancelled') ask = 'Delete order #' + id + ' permanently?';
+  else ask = 'Delete order #' + id + ' even though it is already paid? This removes it permanently and its QR code will stop working.';
+  if (!confirm(ask)) return;
+  try {
+    const r = await api('/orders/' + id, { method: 'DELETE' });
+    if (payOrderId === id) { payOrderId = null; hidePay(); }
+    toast(r.message || 'Done.', true);
+    await Promise.all([loadOrders(), loadMenu(), refreshWallet()]);
+  } catch (e) { toast(e.message, false); }
+}
+
+// Every card has the same sections in the same order:
+// header, tags, status slot, items (grows), total, footer (QR / buttons, only when needed).
+function orderCard(o, checkouts) {
+  const st = esc(o.status);
+  let h = '<div class="oc st-' + st + '">';
+
+  h += '<div class="ot"><div><div class="oid">Order #' + o.id + '</div><div class="odate">' + esc(fmtDate(o.created_at)) + '</div></div>' +
+       '<span class="opill">' + (STATUS_ICON[o.status] || '•') + ' ' + st.charAt(0).toUpperCase() + st.slice(1) + '</span></div>';
+
+  h += '<div class="tags"><span class="tag">' + esc(TYPE[o.order_type] || o.order_type) + (o.pickup_at ? ' · pickup ' + esc(fmtDate(o.pickup_at)) : '') + '</span>' +
+       '<span class="tag">' + esc(PAY[o.payment_method] || o.payment_method) + '</span></div>';
+
+  if (o.status in STEP_AT) {
+    const cur = STEP_AT[o.status];
+    h += '<div class="slot"><div class="track">' + STEPS.map((s, i) =>
+      '<div class="ts ' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"><i></i><span>' + s + '</span></div>').join('') + '</div></div>';
+  } else {
+    h += '<div class="slot"><div class="note bad">This order was cancelled.</div></div>';
+  }
+
+  // receipt: food art + quantity × name + line total
+  h += '<div class="oitems">' + o.items.map(i =>
+    '<div class="ol"><span class="oi"><em class="oe">' + emoByName(i.name) + '</em><span>' + i.quantity + ' × ' + esc(i.name) + '</span></span><b>' + money(i.line_total) + '</b></div>').join('') + '</div>';
+  h += '<div class="ototal"><span>Total</span><span>' + money(o.total_amount) + '</span></div>';
+
+  let foot = '';
+  if (o.status === 'pending') {
+    foot += '<div class="note">Waiting for payment…</div><div class="acts">' +
+      (o.payment_method === 'gcash_mock' && checkouts[o.id] ? '<button class="btn pay" onclick="payNow(' + o.id + ')">Pay now</button>' : '') +
+      '<button class="btn del" onclick="removeOrder(' + o.id + ',\'pending\')">Cancel order</button></div>';
+  }
+  if (o.claim_code) {
+    foot += '<div class="oqr"><div class="qrbox" data-code="' + esc(o.claim_code) + '"></div>' +
+      '<div class="qtxt"><small>Show this QR to staff. One use only.</small>' +
+      '<button class="copy" data-code="' + esc(o.claim_code) + '" onclick="copyCode(this)">Copy code</button></div></div>';
+  }
+  // delete button for every order that is not pending (paid, preparing, ready, claimed, cancelled)
+  if (o.status !== 'pending') {
+    foot += '<div class="acts"><button class="btn del" onclick="removeOrder(' + o.id + ',\'' + st + '\')">🗑 Delete order</button></div>';
+  }
+  // reorder button for completed/claimed orders
+  if (o.status === 'claimed') {
+    foot += '<div class="acts"><button class="btn" style="background:var(--g);color:#fff" onclick="reorder(' + o.id + ')">↻ Order again</button></div>';
+  }
+  if (foot) h += '<div class="ofoot">' + foot + '</div>';
+
+  return h + '</div>';
+}
+
+// Reorder: add items from a past order to cart
+function reorder(orderId) {
+  const o = ordersCache.find(x => x.id === orderId);
+  if (!o) return;
+  let added = 0;
+  o.items.forEach(i => {
+    const item = find(i.menu_item_id);
+    if (item && item.is_available && item.stock > 0) {
+      const max = Math.min(20, item.stock);
+      cart[item.id] = Math.min(max, (cart[item.id] || 0) + i.quantity);
+      added++;
+    }
+  });
+  if (added) {
+    drawCart();
+    toast('Added ' + added + ' item(s) from order #' + orderId + ' to your cart.', true);
+    openPanel();
+  } else {
+    toast('Items from order #' + orderId + ' are no longer available.', false);
+  }
+}
+
+function renderOrders() {
+  const n = { all: ordersCache.length, active: 0, done: 0, cancelled: 0 };
+  ordersCache.forEach(o => n[groupOf(o)]++);
+
+  // live badge on the sidebar link
+  $('navBadge').textContent = n.active;
+  $('navBadge').hidden = !n.active;
+
+  $('orderTabs').innerHTML = [['all','All'],['active','Active'],['done','Completed'],['cancelled','Cancelled']].map(([k, l]) =>
+    '<button class="tab' + (ordFilter === k ? ' on' : '') + '" onclick="setOrdFilter(\'' + k + '\')">' + l + '<em>' + n[k] + '</em></button>').join('');
+  const list = ordFilter === 'all' ? ordersCache : ordersCache.filter(o => groupOf(o) === ordFilter);
+  if (!list.length) {
+    const m = ordersCache.length ? { active:'No active orders right now.', done:'No completed orders yet.', cancelled:'No cancelled orders.' }[ordFilter] : 'No orders yet. Add something tasty from the menu!';
+    $('orders').innerHTML = '<div class="oempty"><div>🧾</div>' + esc(m) + '</div>'; return;
+  }
+  const co = getCheckouts();
+  $('orders').innerHTML = '<div class="ogrid">' + list.map(o => orderCard(o, co)).join('') + '</div>';
+  document.querySelectorAll('#orders .qrbox').forEach(el => new QRCode(el, { text: el.dataset.code, width: 120, height: 120 }));
+}
+
+async function loadOrders() {
+  if (loadingOrders) return;
+  loadingOrders = true;
+  try {
+    ordersCache = (await api('/orders')).data;
+    const pend = ordersCache.some(o => o.status === 'pending');
+    if (hadPending && !pend) refreshWallet();
+    hadPending = pend;
+    hasActive = ordersCache.some(o => ACTIVE.includes(o.status));
+
+    // Notify for ready orders
+    ordersCache.filter(o => o.status === 'ready').forEach(o => notifyReady(o.id, o));
+
+    renderOrders();
+    checkPayment();
+  } finally { loadingOrders = false; }
+}
+setInterval(() => { if (auth && !loggingOut && (hadPending || hasActive) && !document.hidden) loadOrders().catch(() => {}); }, 4000);
+document.addEventListener('visibilitychange', () => { if (auth && !loggingOut && !document.hidden && (hadPending || hasActive)) loadOrders().catch(() => {}); });
+window.addEventListener('focus', () => { if (auth && !loggingOut && (hadPending || hasActive)) loadOrders().catch(() => {}); });
+
+// ---------- views ----------
+function show(v) {
+  document.querySelectorAll('[data-v]').forEach(e => e.style.display = e.dataset.v === v ? '' : 'none');
+  document.querySelectorAll('.side nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  $('cols').classList.toggle('one', v !== 'menu');
+  $('cbCount').parentElement.style.display = v === 'menu' ? '' : 'none';
+  if (v !== 'menu') closePanel();
+}
+document.querySelectorAll('.side nav a').forEach(a => a.onclick = e => { e.preventDefault(); show(a.getAttribute('href').slice(1)); });
+
+drawCart(); show('menu');
+if (auth) { loadMenu().catch(e => toast(e.message, false)); loadOrders().catch(() => {}); }
+</script>
+</body>
+</html>
