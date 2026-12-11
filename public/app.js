@@ -20,7 +20,7 @@ function logout() {
 // Call at the top of each protected page: requireRole(['student'])
 function requireRole(roles) {
   const auth = getAuth();
-  if (!auth || !roles.includes(auth.user.role)) {
+  if (!auth || !auth.user || !roles.includes(auth.user.role)) {
     window.location.href = '/login.html';
     return null;
   }
@@ -30,12 +30,41 @@ function requireRole(roles) {
 // Wrapper for API calls: adds the token, parses JSON, logs out on 401
 async function api(path, options = {}) {
   const auth = getAuth();
-  const headers = { Accept: 'application/json', ...(options.headers || {}) };
+  const headers = {
+    Accept: 'application/json',
+    // Tells Microsoft dev tunnels not to answer API calls with its notice page
+    'X-Tunnel-Skip-AntiPhishing-Page': 'true',
+    ...(options.headers || {}),
+  };
   if (options.body) headers['Content-Type'] = 'application/json';
   if (auth) headers['Authorization'] = 'Bearer ' + auth.token;
 
-  const res = await fetch(API + path, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  // Do not wait forever if the server or tunnel stalls
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+
+  let res, text;
+  try {
+    res = await fetch(API + path, { ...options, headers, signal: ctrl.signal });
+    text = await res.text();
+  } catch (e) {
+    clearTimeout(timer);
+    throw new Error(e.name === 'AbortError'
+      ? 'The server took too long to respond. Please try again.'
+      : 'Could not reach the server. Check your connection.');
+  }
+  clearTimeout(timer);
+
+  let data = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      if (res.ok) {
+        throw new Error('Unexpected response from the server (not JSON). If you are using a dev tunnel, open the link once and click Continue.');
+      }
+    }
+  }
 
   if (res.status === 401 && auth) {
     logout();

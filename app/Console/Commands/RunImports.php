@@ -6,13 +6,14 @@ use App\Models\ImportFile;
 use App\Models\MenuItem;
 use App\Models\Order;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
 class RunImports extends Command
 {
     protected $signature = 'import:run';
 
-    protected $description = 'Import every new vendor CSV and cashier XML, then write the daily summary';
+    protected $description = 'Import every new vendor CSV and cashier XML, archive the files, then write the daily summary';
 
     public function handle(): int
     {
@@ -38,6 +39,8 @@ class RunImports extends Command
 
                 if (ImportFile::where('sha256', hash_file('sha256', $path))->exists()) {
                     $run['skipped']++;
+                    $log->warning("RUN: {$name} was already processed (possible replay), not imported again");
+                    $this->archive($path, 'archive/duplicates', $log);
                     continue;
                 }
 
@@ -45,9 +48,11 @@ class RunImports extends Command
 
                 if ($this->call($command, ['file' => $name]) === self::SUCCESS) {
                     $run['imported']++;
+                    $this->archive($path, 'archive', $log);
                 } else {
                     $run['failed']++;
                     $log->error("RUN: {$name} failed or was rejected");
+                    $this->archive($path, 'rejected', $log);
                 }
             }
         }
@@ -57,6 +62,21 @@ class RunImports extends Command
         $this->writeSummary($run);
 
         return $run['failed'] > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** Moves a processed file out of the drop folder, adding the date and time to its name. */
+    private function archive(string $path, string $folder, $log): void
+    {
+        $target = storage_path("app/imports/{$folder}");
+        File::ensureDirectoryExists($target);
+
+        $newName = now()->format('Ymd_His') . '_' . basename($path);
+
+        if (File::move($path, $target . DIRECTORY_SEPARATOR . $newName)) {
+            $log->info("ARCHIVED " . basename($path) . " -> {$folder}/{$newName}");
+        } else {
+            $log->error("ARCHIVE FAILED for " . basename($path));
+        }
     }
 
     private function writeSummary(array $run): void

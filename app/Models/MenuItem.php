@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MenuItem extends Model
 {
-    protected $fillable = ['category_id', 'name', 'description', 'price', 'stock', 'is_available'];
+    protected $fillable = ['category_id', 'name', 'description', 'price', 'stock', 'is_available', 'emoji'];
 
     protected function casts(): array
     {

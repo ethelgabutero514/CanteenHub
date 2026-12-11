@@ -216,53 +216,42 @@ class OrderController extends Controller
      *  - cancelled -> deleted for good
      *  - anything else (paid, preparing, ready, claimed) is refused.
      */
-   public function destroy(Request $request, Order $order): JsonResponse
-{
-    if ((int) $order->user_id !== (int) $request->user()->id) {
-        return response()->json(['message' => 'Not found.'], 404);
-    }
-
-    $message = DB::transaction(function () use ($request, $order) {
-        $o = Order::whereKey($order->id)->lockForUpdate()->first();
-
-        if ($o->status === 'pending') {
-            $o->cancelAndRestock('failed');
-            $action  = 'ORDER_CANCELLED';
-            $message = 'Order cancelled.';
-        } else {
-            // paid, preparing, ready, claimed, cancelled
-            if (in_array($o->status, ['paid', 'preparing', 'ready'], true)) {
-                // food was never picked up: put it back and refund wallet payments
-                $o->loadMissing('items');
-                foreach ($o->items as $item) {
-                    MenuItem::whereKey($item->menu_item_id)->increment('stock', $item->quantity);
-                }
-                if ($o->payment_method === 'wallet') {
-                    User::whereKey($o->user_id)->increment('wallet_balance', $o->total_amount);
-                }
-            }
-
-            $o->items()->delete();
-            Payment::where('order_id', $o->id)->delete();
-            $o->delete();
-            $action  = 'ORDER_DELETED';
-            $message = 'Order deleted.';
+    public function destroy(Request $request, Order $order): JsonResponse
+    {
+        if ((int) $order->user_id !== (int) $request->user()->id) {
+            return response()->json(['message' => 'Not found.'], 404);
         }
 
-        AuditLog::create([
-            'user_id'     => $request->user()->id,
-            'action'      => $action,
-            'entity_type' => 'order',
-            'entity_id'   => $order->id,
-            'ip_address'  => $request->ip(),
-            'details'     => "status was {$o->status}",
-        ]);
+        return DB::transaction(function () use ($request, $order) {
+            $o      = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $status = $o->status;
 
-        return $message;
-    });
+            if ($status === 'pending') {
+                $o->cancelAndRestock('failed');
+                $action  = 'ORDER_CANCELLED';
+                $message = 'Order cancelled.';
+            } elseif ($status === 'cancelled') {
+                $o->items()->delete();
+                Payment::where('order_id', $o->id)->delete();
+                $o->delete();
+                $action  = 'ORDER_DELETED';
+                $message = 'Order deleted.';
+            } else {
+                return response()->json(['message' => 'This order can no longer be cancelled.'], 409);
+            }
 
-    return response()->json(['message' => $message]);
-}
+            AuditLog::create([
+                'user_id'     => $request->user()->id,
+                'action'      => $action,
+                'entity_type' => 'order',
+                'entity_id'   => $order->id,
+                'ip_address'  => $request->ip(),
+                'details'     => "status was {$status}",
+            ]);
+
+            return response()->json(['message' => $message]);
+        });
+    }
 
     /**
      * Staff scans a student's QR code. The code is checked against our secret,
@@ -310,6 +299,93 @@ class OrderController extends Controller
         return response()->json(['data' => $this->format($order, true)]);
     }
 
+    /**
+     * READ-ONLY check of a claim code (R15). Any office can call this to see whether a code
+     * is genuine, without using it up. It never changes the order.
+     *  - valid     : the signature is genuine and belongs to this order
+     *  - claimable : the order can still be claimed (paid, preparing or ready)
+     *  - claimed   : the order has already been picked up
+     * A forged, altered or unknown code returns 422 with valid = false.
+     */
+    public function verifyClaim(Request $request, string $code): JsonResponse
+    {
+        $code   = trim($code);
+        $parsed = strlen($code) <= 80 ? ClaimCode::parse($code) : null;
+        $order  = $parsed ? Order::with(['user', 'items.menuItem'])->find($parsed[0]) : null;
+
+        if (! $order || ! $order->qr_token || ! ClaimCode::valid($order, $parsed[1])) {
+            AuditLog::create([
+                'user_id'    => $request->user()->id,
+                'action'     => 'CLAIM_VERIFY_REJECTED',
+                'ip_address' => $request->ip(),
+                'details'    => 'invalid code',
+            ]);
+
+            return response()->json(['valid' => false, 'message' => 'Invalid claim code.'], 422);
+        }
+
+        return response()->json([
+            'valid'     => true,
+            'claimable' => in_array($order->status, ['paid', 'preparing', 'ready'], true),
+            'claimed'   => $order->status === 'claimed',
+            'status'    => $order->status,
+            'data'      => $this->format($order, true),
+        ]);
+    }
+
+    /**
+     * Staff moves an order forward: pending cash -> paid -> preparing -> ready -> claimed.
+     */
+    public function updateStatus(Request $request, Order $order): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:paid,preparing,ready,claimed'],
+        ]);
+
+        // the only status each new status may come from
+        $from = ['paid' => 'pending', 'preparing' => 'paid', 'ready' => 'preparing', 'claimed' => 'ready'][$data['status']];
+
+        $changed = DB::transaction(function () use ($order, $data, $from) {
+            $query = Order::whereKey($order->id)->where('status', $from);
+
+            // cash_confirm: staff may only mark CASH orders as paid.
+            // Wallet and GCash orders become paid by the payment itself.
+            if ($data['status'] === 'paid') {
+                $query->where('payment_method', 'cash');
+            }
+
+            $changed = $query->update(['status' => $data['status']]);
+
+            if ($changed && $data['status'] === 'paid') {
+                $paid = Order::whereKey($order->id)->first();
+                $paid->payment_status = 'paid';
+                $paid->qr_token       = ClaimCode::token($paid);   // the student's claim code
+                $paid->save();
+            }
+
+            return $changed;
+        });
+
+        if (! $changed) {
+            return response()->json([
+                'message' => "Order #{$order->id} can't be changed to {$data['status']} right now. Refresh and try again.",
+            ], 409);
+        }
+
+        AuditLog::create([
+            'user_id'     => $request->user()->id,
+            'action'      => 'ORDER_' . strtoupper($data['status']),
+            'entity_type' => 'order',
+            'entity_id'   => $order->id,
+            'ip_address'  => $request->ip(),
+            'details'     => "{$from} -> {$data['status']}",
+        ]);
+
+        $order->refresh()->load(['user', 'items.menuItem']);
+
+        return response()->json(['data' => $this->format($order, true)]);
+    }
+
     private function format(Order $o, bool $withCustomer = false): array
     {
         $out = [
@@ -321,6 +397,7 @@ class OrderController extends Controller
             'payment_status' => $o->payment_status,
             'total_amount'   => $o->total_amount,
             'items'          => $o->items->map(fn ($i) => [
+                'menu_item_id' => $i->menu_item_id,
                 'name'       => $i->menuItem->name,
                 'quantity'   => $i->quantity,
                 'unit_price' => $i->unit_price,
@@ -341,39 +418,4 @@ class OrderController extends Controller
 
         return $out;
     }
-    /**
- * Staff moves an order forward: paid -> preparing -> ready -> claimed.
- */
-public function updateStatus(Request $request, Order $order): JsonResponse
-{
-    $data = $request->validate([
-        'status' => ['required', 'in:preparing,ready,claimed'],
-    ]);
-
-    // the only status each new status may come from
-    $from = ['preparing' => 'paid', 'ready' => 'preparing', 'claimed' => 'ready'][$data['status']];
-
-    $changed = Order::whereKey($order->id)
-        ->where('status', $from)
-        ->update(['status' => $data['status']]);
-
-    if (! $changed) {
-        return response()->json([
-            'message' => "Order #{$order->id} can't be changed to {$data['status']} right now. Refresh and try again.",
-        ], 409);
-    }
-
-    AuditLog::create([
-        'user_id'     => $request->user()->id,
-        'action'      => 'ORDER_' . strtoupper($data['status']),
-        'entity_type' => 'order',
-        'entity_id'   => $order->id,
-        'ip_address'  => $request->ip(),
-        'details'     => "{$from} -> {$data['status']}",
-    ]);
-
-    $order->refresh()->load(['user', 'items.menuItem']);
-
-    return response()->json(['data' => $this->format($order, true)]);
-}
 }

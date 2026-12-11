@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\RegisterController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\StaffWalletController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1');
@@ -36,11 +37,25 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('throttle:30,1');
 
     Route::middleware('role:staff,admin')->group(function () {
+        Route::get('/staff/menu', [MenuController::class, 'staffIndex']);
         Route::get('/staff/orders', [OrderController::class, 'staffIndex']);
         Route::post('/staff/claim', [OrderController::class, 'claim'])->middleware('throttle:30,1');
         Route::patch('/staff/orders/{order}/status', [OrderController::class, 'updateStatus'])
             ->whereNumber('order')
             ->middleware('throttle:60,1');
+
+            Route::delete('/staff/menu/{item}', [MenuController::class, 'destroy'])
+            ->whereNumber('item')
+            ->middleware('throttle:10,1');
+
+            Route::get('/claims/{code}/verify', [OrderController::class, 'verifyClaim'])
+    ->middleware('throttle:30,1');
+            Route::get('/staff/students', [StaffWalletController::class, 'search'])
+    ->middleware('throttle:60,1');
+
+Route::post('/staff/students/{user}/topup', [StaffWalletController::class, 'topup'])
+    ->whereNumber('user')
+    ->middleware('throttle:20,1');
 
         Route::patch('/staff/menu/{item}/restock', [MenuController::class, 'restock'])
         ->whereNumber('item')

@@ -78,6 +78,56 @@
     .mbrand { display:flex; }
     .box { padding:24px; }
   }
+
+  /* ===== signup-animations ===== */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+  @keyframes cardIn { from { opacity:0; transform:translateY(22px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes slideR { from { opacity:0; transform:translateX(-18px); } to { opacity:1; transform:none; } }
+  @keyframes alertIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+
+  /* left panel */
+  .hero .brand { animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) backwards; }
+  .hero h1 { animation:fadeUp .6s .08s cubic-bezier(.2,.8,.2,1) backwards; }
+  .hero p { animation:fadeUp .6s .16s cubic-bezier(.2,.8,.2,1) backwards; }
+  .hero .feats li { animation:slideR .55s cubic-bezier(.2,.8,.2,1) backwards; transition:transform .2s ease; }
+  .hero .feats li:nth-child(1) { animation-delay:.28s; }
+  .hero .feats li:nth-child(2) { animation-delay:.38s; }
+  .hero .feats li:nth-child(3) { animation-delay:.48s; }
+  .hero .feats li:hover { transform:translateX(5px); }
+
+  /* card rises in, then each part of the form follows */
+  .mbrand { animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  .form > .box { animation:cardIn .55s .1s cubic-bezier(.2,.8,.2,1) backwards; }
+  .box > *:not(.alert) { animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  .box > *:nth-child(1) { animation-delay:.15s; }
+  .box > *:nth-child(2) { animation-delay:.2s; }
+  .box > *:nth-child(3) { animation-delay:.25s; }
+  .box > *:nth-child(4) { animation-delay:.3s; }
+  .box > *:nth-child(5) { animation-delay:.34s; }
+  .box > *:nth-child(6) { animation-delay:.38s; }
+  .box > *:nth-child(7) { animation-delay:.42s; }
+  .box > *:nth-child(8) { animation-delay:.46s; }
+  .box > *:nth-child(9) { animation-delay:.5s; }
+  .box > *:nth-child(n+10) { animation-delay:.54s; }
+
+  /* messages slide in */
+  .alert.show { animation:alertIn .3s cubic-bezier(.2,.8,.2,1); }
+
+  /* inputs and buttons */
+  .inp > svg { transition:color .15s, transform .2s; }
+  .inp:focus-within > svg { transform:scale(1.12); }
+  .inp:focus-within { transform:translateY(-1px); }
+  .go { transition:background-color .15s, transform .15s, box-shadow .2s, opacity .15s; }
+  .go:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 8px 18px rgba(15,157,58,.3); }
+  .go:active:not(:disabled) { transform:scale(.98); }
+  .eye { transition:background-color .15s, color .15s, transform .12s; }
+  .eye:active { transform:scale(.9); }
+  .alt a { transition:color .15s; }
+
+  @media (prefers-reduced-motion:reduce) {
+    .hero .brand, .hero h1, .hero p, .hero .feats li, .mbrand, .form > .box, .box > *, .alert.show { animation:none !important; }
+    .hero .feats li:hover, .inp:focus-within, .inp:focus-within > svg, .go:hover:not(:disabled), .go:active:not(:disabled), .eye:active { transform:none; }
+  }
 </style>
 </head>
 <body>
@@ -115,7 +165,7 @@
 
       <div class="field">
         <label for="email">Email</label>
-        <div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="email" type="email" placeholder="you@example.test" maxlength="150" required autocomplete="email"></div>
+        <div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="email" type="email" placeholder="Enter your email" maxlength="150" required autocomplete="email"></div>
         <small class="fe" data-for="email"></small>
       </div>
 

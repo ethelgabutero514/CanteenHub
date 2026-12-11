@@ -17,8 +17,11 @@ class HolidayService
     /**
      * Fetch the PH holidays for one year and save them.
      * Returns how many were saved, or null if the API call failed.
+     *
+     * $quick = true is used while a student is waiting on a request:
+     * shorter timeout and fewer retries so checkout never hangs.
      */
-    public function sync(int $year): ?int
+    public function sync(int $year, bool $quick = false): ?int
     {
         $log = Log::build(['driver' => 'single', 'path' => storage_path('logs/import.log')]);
 
@@ -29,8 +32,8 @@ class HolidayService
 
         try {
             $response = Http::acceptJson()
-                ->timeout(5)                       // give up after 5 seconds
-                ->retry(3, 500, throw: false)      // up to 3 tries, 0.5 s apart
+                ->timeout($quick ? 3 : 5)                       // give up after 3 or 5 seconds
+                ->retry($quick ? 1 : 3, 500, throw: false)      // 1 or 3 tries, 0.5 s apart
                 ->get(self::BASE_URL . "/{$year}/PH");
         } catch (ConnectionException $e) {
             $log->error("HOLIDAYS {$year}: cannot reach API. " . $e->getMessage());
@@ -67,6 +70,9 @@ class HolidayService
             }
         }
 
+        // If the API lists the same date twice, keep only one row per date.
+        $rows = array_values(collect($rows)->keyBy('holiday_date')->all());
+
         if ($rows === []) {
             $log->error("HOLIDAYS {$year}: no valid holidays in response");
             return null;
@@ -81,7 +87,8 @@ class HolidayService
 
     /**
      * Returns the holiday name if $date is a PH holiday, otherwise null.
-     * Uses the saved data and fetches the year automatically if it is missing.
+     * Uses the saved data and fetches the year automatically if it is missing
+     * (only for this year and next year).
      */
     public function holidayName(string|CarbonInterface $date): ?string
     {
@@ -90,9 +97,9 @@ class HolidayService
 
         $cached = Holiday::whereBetween('holiday_date', ["{$year}-01-01", "{$year}-12-31"])->exists();
 
-        // If the API failed recently, don't hammer it on every request.
-        if (! $cached && ! Cache::has("holidays-sync-failed-{$year}")) {
-            if ($this->sync($year) === null) {
+        // Only auto-fetch this year and next year. If the API failed recently, don't hammer it.
+        if (! $cached && abs($year - now()->year) <= 1 && ! Cache::has("holidays-sync-failed-{$year}")) {
+            if ($this->sync($year, true) === null) {
                 Cache::put("holidays-sync-failed-{$year}", true, 300);
             }
         }

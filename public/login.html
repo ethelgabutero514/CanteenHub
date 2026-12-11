@@ -3,144 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CanteenHub - Log in</title>
+<link rel="stylesheet" href="login_design.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'><circle cx='36' cy='36' r='36' fill='%230f9d3a'/><path d='M16 40h40a20 20 0 0 1-40 0z' fill='white'/><path d='M27 33q-5-7 0-14M36 33q-5-7 0-14M45 33q-5-7 0-14' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
-<style>
-  :root { --g:#0f9d3a; --gd:#0b7a2d; --gl:#e3f3e7; --bg:#f4f7f5; --tx:#111827; --mu:#6b7280; --ln:#e5e7eb; }
-  * { box-sizing:border-box; }
-  html, body { height:100%; }
-  body { margin:0; font-family:'Nunito', system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--tx); background:var(--bg); display:grid; grid-template-columns:1.05fr 1fr; min-height:100vh; }
-  button, input { font:inherit; }
-  svg.i { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-
-  /* left panel */
-  .hero { position:relative; overflow:hidden; color:#fff; padding:56px; display:flex; flex-direction:column; justify-content:center; background:linear-gradient(160deg,#0f9d3a 0%,#0b7a2d 55%,#064d1c 100%); }
-  .hero::after { content:''; position:absolute; width:520px; height:520px; border-radius:50%; background:rgba(255,255,255,.06); right:-180px; bottom:-200px; pointer-events:none; }
-  .hero > * { position:relative; z-index:1; }
-  .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.35rem; margin-bottom:44px; }
-  .brand span { background:#fff; border-radius:14px; width:48px; height:48px; display:grid; place-items:center; box-shadow:0 4px 12px rgba(0,0,0,.2); }
-  .hero h1 { margin:0 0 14px; font-size:2.7rem; line-height:1.12; max-width:440px; }
-  .hero p { margin:0 0 30px; max-width:400px; font-size:1.05rem; line-height:1.55; color:rgba(255,255,255,.9); }
-  .feats { list-style:none; margin:0; padding:0; display:grid; gap:16px; max-width:400px; }
-  .feats li { display:flex; align-items:center; gap:14px; font-weight:600; }
-  .feats b { width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.4); display:grid; place-items:center; font-size:.9rem; flex:none; }
-
-  /* right panel */
-  .form { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; gap:18px; }
-  .mbrand { display:none; align-items:center; gap:10px; font-weight:800; font-size:1.25rem; color:var(--gd); }
-  .mbrand span { background:var(--gl); border-radius:12px; width:42px; height:42px; display:grid; place-items:center; }
-  .box { width:100%; max-width:440px; background:#fff; border-radius:20px; padding:32px; box-shadow:0 10px 40px rgba(15,60,30,.1); }
-  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#f1f3f2; border-radius:14px; padding:4px; margin-bottom:1.5rem; }
-  .seg button { border:0; background:transparent; padding:.65rem .5rem; border-radius:11px; font-weight:700; color:var(--mu); cursor:pointer; transition:.15s; display:flex; align-items:center; justify-content:center; gap:8px; }
-  .seg button:hover:not(.on) { color:var(--tx); }
-  .seg button.on { background:#fff; color:var(--gd); box-shadow:0 2px 8px rgba(0,0,0,.1); }
-  h2 { margin:0 0 6px; font-size:1.7rem; }
-  .sub { margin:0 0 1.3rem; color:var(--mu); }
-  .alert { display:none; background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; border-radius:12px; padding:.7rem .9rem; font-size:.9rem; margin-bottom:1rem; }
-  .alert.show { display:block; }
-  .field { margin-bottom:1rem; }
-  .field label { display:block; font-weight:700; font-size:.88rem; margin-bottom:6px; }
-  .inp { position:relative; display:flex; align-items:center; border:1px solid var(--ln); border-radius:12px; background:#fff; color:var(--mu); transition:.15s; }
-  .inp:focus-within { border-color:var(--g); box-shadow:0 0 0 4px rgba(15,157,58,.15); color:var(--g); }
-  .inp > svg { position:absolute; left:14px; pointer-events:none; }
-  .inp input { width:100%; border:0; background:transparent; outline:0; padding:.85rem .9rem .85rem 46px; color:var(--tx); border-radius:12px; }
-  .inp.pw input { padding-right:46px; }
-  .eye { position:absolute; right:6px; width:36px; height:36px; border:0; background:transparent; border-radius:10px; color:var(--mu); cursor:pointer; display:grid; place-items:center; }
-  .eye:hover { background:var(--bg); color:var(--tx); }
-  .eye .off { display:none; } .eye.shown .off { display:block; } .eye.shown .on { display:none; }
-  .go { width:100%; margin-top:.4rem; padding:.9rem; border:0; border-radius:12px; background:var(--g); color:#fff; font-weight:800; font-size:1rem; cursor:pointer; transition:.15s; }
-  .go:hover:not(:disabled) { background:var(--gd); }
-  .go:disabled { opacity:.7; cursor:wait; }
-  .alt, .staffnote { text-align:center; margin:1.2rem 0 0; color:var(--mu); font-size:.92rem; }
-  .alt a { color:var(--g); font-weight:800; text-decoration:none; }
-  .alt a:hover { text-decoration:underline; }
-  .staffnote { display:none; }
-  .box.staff .staffnote { display:block; }
-  .box.staff .alt { display:none; }
-  .box.staff .go { background:#14532d; }
-  .box.staff .go:hover:not(:disabled) { background:#0c3a1e; }
-  button:focus-visible, a:focus-visible { outline:3px solid #86efac; outline-offset:2px; }
-
-  /* spinner on the button while logging in */
-  .go { position:relative; }
-  .go.loading { color:transparent; }
-  .go.loading::after { content:''; position:absolute; inset:0; margin:auto; width:22px; height:22px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-
-  /* ===== welcome animation (shown after a successful login) ===== */
-  .welcome { position:fixed; inset:0; z-index:200; display:grid; place-items:center; text-align:center; color:#fff; overflow:hidden;
-    background:linear-gradient(160deg,#12b045 0%,#0b7a2d 55%,#064d1c 100%);
-    clip-path:circle(0 at var(--x,50%) var(--y,50%)); pointer-events:none; visibility:hidden; transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s .7s; }
-  .welcome.show { clip-path:circle(150% at var(--x,50%) var(--y,50%)); pointer-events:auto; visibility:visible; transition:clip-path .7s cubic-bezier(.65,0,.25,1), visibility 0s; }
-  .welcome::before, .welcome::after { content:''; position:absolute; border-radius:50%; background:rgba(255,255,255,.07); pointer-events:none; }
-  .welcome::before { width:560px; height:560px; right:-200px; bottom:-220px; }
-  .welcome::after { width:380px; height:380px; left:-140px; top:-160px; }
-  .wcard { position:relative; z-index:1; padding:24px; opacity:0; transform:translateY(16px); }
-  .welcome.show .wcard { animation:rise .6s .35s cubic-bezier(.2,.8,.2,1) forwards; }
-  @keyframes rise { to { opacity:1; transform:none; } }
-
-  .wring { position:relative; width:120px; height:120px; margin:0 auto 22px; display:grid; place-items:center; }
-  .wring::before, .wring::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.55); opacity:0; }
-  .welcome.show .wring::before { animation:ripple 1.6s .8s ease-out infinite; }
-  .welcome.show .wring::after { animation:ripple 1.6s 1.4s ease-out infinite; }
-  @keyframes ripple { 0% { transform:scale(.8); opacity:.8; } 100% { transform:scale(1.9); opacity:0; } }
-  .tick { width:100px; height:100px; }
-  .tick .tc { fill:rgba(255,255,255,.14); stroke:#fff; stroke-width:2.5; stroke-dasharray:151; stroke-dashoffset:151; transform-origin:center; transform:rotate(-90deg); }
-  .tick .tp { fill:none; stroke:#fff; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; }
-  .welcome.show .tick .tc { animation:draw .7s .45s ease-out forwards; }
-  .welcome.show .tick .tp { animation:draw .45s 1s ease-out forwards; }
-  @keyframes draw { to { stroke-dashoffset:0; } }
-  .welcome.show .wring { animation:pop .5s 1.35s cubic-bezier(.3,1.6,.5,1); }
-  @keyframes pop { 0% { transform:scale(1); } 50% { transform:scale(1.12); } 100% { transform:scale(1); } }
-
-  .wcard h2 { margin:0 0 8px; font-size:2.1rem; color:#fff; }
-  .wcard p { margin:0 0 26px; color:rgba(255,255,255,.88); font-size:1.05rem; min-height:1.6em; }
-  .wbar { width:220px; height:6px; margin:0 auto; border-radius:99px; background:rgba(255,255,255,.22); overflow:hidden; }
-  .wbar i { display:block; height:100%; width:0; border-radius:99px; background:#fff; }
-  .welcome.show .wbar i { animation:fill 1.35s .45s ease-in-out forwards; }
-  @keyframes fill { to { width:100%; } }
-
-  /* staff / admin variants: darker backdrop + role badge + longer progress */
-  .wrole { display:none; margin:0 auto 18px; padding:.35rem .95rem; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.4); font-weight:800; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; }
-  .welcome.staff .wrole, .welcome.admin .wrole { display:inline-block; }
-  .welcome.show .wrole { animation:roleIn .5s .5s cubic-bezier(.2,.8,.2,1) backwards; }
-  @keyframes roleIn { from { opacity:0; transform:translateY(-8px) scale(.9); } to { opacity:1; transform:none; } }
-  .welcome.staff { background:linear-gradient(160deg,#14532d 0%,#0c3a1e 55%,#052e16 100%); }
-  .welcome.admin { background:linear-gradient(160deg,#1f3a4d 0%,#0f2a1d 55%,#04200f 100%); }
-  .welcome.staff .wbar i, .welcome.admin .wbar i { animation-duration:1.75s; }
-  .wsub { transition:opacity .25s; }
-  .wsub.swap { opacity:0; }
-
-  /* little floating food bits */
-  .wfood { position:absolute; z-index:0; opacity:0; filter:drop-shadow(0 10px 12px rgba(0,0,0,.25)); }
-  .welcome.show .wfood { animation:bob 5s ease-in-out infinite, fadein .6s .5s forwards; }
-  .wfood.a { top:14%; left:14%; width:84px; } .wfood.b { bottom:16%; left:22%; width:68px; animation-delay:-1.5s,.6s; } .wfood.c { top:20%; right:16%; width:92px; animation-delay:-3s,.7s; } .wfood.d { bottom:14%; right:20%; width:72px; animation-delay:-2s,.8s; }
-  @keyframes fadein { to { opacity:1; } }
-
-  /* levitating food in the background */
-  .hero > .float { position:absolute; z-index:0; pointer-events:none; filter:drop-shadow(0 12px 14px rgba(0,0,0,.28)); animation:bob 6s ease-in-out infinite; }
-  .hero > .float.f1 { top:11%; right:15%; width:92px; }
-  .hero > .float.f2 { top:56%; right:7%; width:74px; animation-duration:7.5s; animation-delay:-2s; }
-  .hero > .float.f3 { bottom:8%; right:31%; width:100px; animation-duration:6.8s; animation-delay:-4s; }
-  @keyframes bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-20px) rotate(4deg); } }
-  @media (prefers-reduced-motion:reduce) {
-    .hero > .float, .welcome.show .wfood, .welcome.show .wring::before, .welcome.show .wring::after { animation:none; }
-    .welcome, .welcome.show { transition:none; }
-    .welcome.show .wcard { animation:none; opacity:1; transform:none; }
-    .welcome.show .tick .tc, .welcome.show .tick .tp, .welcome.show .wring, .welcome.show .wbar i, .welcome.show .wrole { animation:none; }
-    .tick .tc, .tick .tp { stroke-dashoffset:0; } .welcome.show .wbar i { width:100%; } .wfood { opacity:1; }
-    .go.loading::after { animation-duration:1.6s; }
-  }
-
-  @media (max-width:900px) {
-    body { grid-template-columns:1fr; }
-    .hero { display:none; }
-    .mbrand { display:flex; }
-    .box { padding:24px; }
-    .wfood.a, .wfood.d { display:none; }
-  }
-</style>
 </head>
+
 <body>
   <section class="hero">
     <svg class="float f1" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 28a22 20 0 0 1 44 0z" fill="#e0a040"/><path d="M6 32q6 5 12 0t12 0 12 0 12 0v3H6z" fill="#5aa845"/><rect x="6" y="36" width="48" height="8" rx="4" fill="#6b3a1e"/><path d="M8 46h44a4 4 0 0 1-4 6H12a4 4 0 0 1-4-6z" fill="#e0a040"/></svg><svg class="float f2" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2v10" stroke="#e53935" stroke-width="3"/><rect x="12" y="10" width="36" height="8" rx="3" fill="#e53935"/><path d="M14 18h32l-4 38H18z" fill="#fff"/><path d="M16 30h28l-2 26H18z" fill="#ffb3c1"/></svg><svg class="float f3" viewBox="0 0 60 60" aria-hidden="true"><g fill="#f5c542"><rect x="14" y="6" width="7" height="30" rx="2" transform="rotate(-8 17 21)"/><rect x="24" y="4" width="7" height="32" rx="2"/><rect x="34" y="6" width="7" height="30" rx="2" transform="rotate(8 37 21)"/></g><path d="M10 30h40l-5 26H15z" fill="#e53935"/></svg>
@@ -169,7 +36,7 @@
 
       <div class="field">
         <label for="email">Email</label>
-        <div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="email" type="email" placeholder="you@example.test" required autocomplete="username"></div>
+        <div class="inp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><input id="email" type="email" placeholder="Enter your email" required autocomplete="username"></div>
       </div>
 
       <div class="field">
@@ -183,6 +50,7 @@
       <button class="go" id="submitBtn" type="submit">Log in</button>
       <p class="alt">New here? <a href="/signup.html">Create an account</a></p>
       <p class="staffnote">Staff and admin accounts are created by the canteen admin.</p>
+      <p class="staffback"><a href="#" id="backStudent">← Back to student login</a></p>
     </form>
 
     <!-- Forgot password modal -->
@@ -213,6 +81,8 @@
       <div class="wbar"><i></i></div>
     </div>
   </div>
+
+  <button type="button" class="staffdot" id="staffDot" aria-label="Staff and admin login" title="Staff / Admin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></button>
 
   <script src="/app.js"></script>
   <script>
@@ -256,13 +126,20 @@
       const staff = m === 'staff';
       $('loginForm').classList.toggle('staff', staff);
       $('tabStudent').classList.toggle('on', !staff);
+      document.body.classList.toggle('is-staff', staff);
       $('tabStaff').classList.toggle('on', staff);
       $('tabStudent').setAttribute('aria-selected', String(!staff));
       $('tabStaff').setAttribute('aria-selected', String(staff));
+      if (window.modeInit) {
+        const f = $('loginForm');
+        f.classList.remove('to-staff', 'to-student'); void f.offsetWidth;
+        f.classList.add(staff ? 'to-staff' : 'to-student');
+      }
       $('title').textContent = staff ? 'Staff & admin login' : 'Welcome back';
+      ['title', 'sub'].forEach(id => { const e = $(id); e.classList.remove('swapin'); void e.offsetWidth; e.classList.add('swapin'); });
       $('sub').textContent = staff ? 'Authorized canteen staff and administrators only.' : 'Log in to continue to CanteenHub.';
       $('submitBtn').textContent = staff ? 'Log in as staff/admin' : 'Log in';
-      $('email').placeholder = staff ? 'staff@example.test' : 'you@example.test';
+      $('email').placeholder = 'Enter your email';
 
       // Hide forgot password for staff
       $('forgotLinkContainer').style.display = staff ? 'none' : 'block';
@@ -274,7 +151,12 @@
     }
     $('tabStudent').onclick = () => setMode('student');
     $('tabStaff').onclick = () => setMode('staff');
-    setMode(mode);
+    $('staffDot').onclick = () => { setMode('staff'); $('email').focus(); };
+    $('backStudent').onclick = e => { e.preventDefault(); setMode('student'); $('email').focus(); };
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') { e.preventDefault(); setMode(mode === 'staff' ? 'student' : 'staff'); }
+    });
+    setMode(mode); window.modeInit = true;
 
     $('eye').onclick = () => {
       const show = $('password').type === 'password';
@@ -353,11 +235,11 @@
 
         if (mode === 'staff' && !isStaffRole) {
           revoke(data.token);
-          throw new Error('This is a student account. Use the Student tab to log in.');
+          throw new Error('Incorrect email or password.');
         }
         if (mode === 'student' && isStaffRole) {
           revoke(data.token);
-          throw new Error('This is a staff or admin account. Use the Staff / Admin tab to log in.');
+          throw new Error('Incorrect email or password.');
         }
 
         setAuth(data.token, data.user);
@@ -448,23 +330,20 @@
 
     // ---------- Reset password (from URL token) ----------
     function initResetForm() {
+      // Guard: don't build the reset form twice
+      if (document.getElementById('resetForm')) return;
+
       const params = new URLSearchParams(location.search);
       const token = params.get('reset');
       const email = params.get('email');
 
-      console.log('initResetForm running. Token:', token, 'Email:', email);
-
       if (!token || token === 'success') {
-          console.log('No valid reset token found, skipping reset form.');
           return;
       }
-
-      console.log('Reset token detected, initializing reset form.');
 
       // Hide login form, show reset form
       $('loginForm').style.display = 'none';
 
-      // ... rest of the form initialization code ...
       const box = document.createElement('div');
       box.className = 'box';
       box.style.maxWidth = '440px';
@@ -491,7 +370,7 @@
           </div>
           <button class="go" type="submit" id="resetBtn" style="margin-top:.4rem">Update password</button>
         </form>
-        <p style="text-align:center;margin:1rem 0 0;font-size:.85rem;color:var(--mu)"><a href="/login.html">← Back to login</a></p>
+        <p class="alt"><a href="/login.html">← Back to login</a></p>
       `;
       $('loginForm').parentNode.insertBefore(box, $('loginForm').nextSibling);
 
@@ -543,20 +422,6 @@
         }
       });
     }
-
-    // Check for success message from reset
-    if (new URLSearchParams(location.search).get('reset') === 'success') {
-      const box = $('error');
-      box.textContent = 'Password updated. Please log in with your new password.';
-      box.style.background = '#dcfce7';
-      box.style.color = '#166534';
-      box.style.borderColor = '#86efac';
-      box.classList.add('show');
-      // Clean URL
-      history.replaceState(null, '', '/login.html');
-    }
-
-    initResetForm();
   </script>
 </body>
 </html>
