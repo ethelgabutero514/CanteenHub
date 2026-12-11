@@ -155,9 +155,13 @@ Real values go in `.env`, which is never committed. `.env.example` lists the nam
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
 | `BCRYPT_ROUNDS` | Password hashing cost |
 | `SEED_PASSWORD` | Password given to seeded demo accounts |
+| `APP_TIMEZONE` | Set to `Asia/Manila` |
+| `QR_SECRET` | Secret for signing QR claim codes |
+| `MOCK_GCASH_URL` | Address of the mock GCash gateway (default `http://127.0.0.1:9000`) |
+| `MOCK_GCASH_WEBHOOK_URL` | Hub webhook the gateway calls (default `http://127.0.0.1:8000/api/webhooks/mock-gcash`) |
+| `MOCK_GCASH_API_KEY` | Key the Hub uses to call the mock gateway |
+| `MOCK_GCASH_WEBHOOK_SECRET` | HMAC secret for signed payment webhooks |
 | `[FILL: manifest HMAC key name]` | Secret for signing and verifying import manifests |
-| `[FILL: claim code secret name]` | Secret for signing QR claim codes |
-| `[FILL: webhook secret name]` | Secret shared with the mock GCash gateway |
 
 ## Running the system
 
@@ -171,29 +175,44 @@ Then open:
 |---|---|
 | Student login | `http://127.0.0.1:8000/[FILL: student page]` |
 | Staff and admin login | `http://127.0.0.1:8000/[FILL: staff page]` |
+| Mock GCash gateway | `http://127.0.0.1:9000` |
 | API base | `http://127.0.0.1:8000/api` |
 
-To use the mock payment gateway, start it as described in `mock-gateway/` [FILL: command].
+To use the mock GCash payment gateway, open a second terminal in the project folder and run:
+
+```bash
+php -S 127.0.0.1:9000 -t mock-gateway
+```
+
+Keep both terminals open while using the system.
 
 ## Imports and automation
 
 Vendor sales (CSV) and cashier top-ups (XML) arrive in the drop folder with a signed `manifest.json`.
 
-```bash
-php artisan [FILL: sign command]       # sign files and write the manifest (SignImports)
-php artisan [FILL: run command]        # verify, import, archive, write the daily summary (RunImports)
-php artisan [FILL: holidays command]   # sync PH holidays from Nager.Date (SyncHolidays)
-```
+| Command | What it does |
+|---|---|
+| `php artisan import:sign` | Demo tool for the office side: lists the import files in `manifest.json` and signs it |
+| `php artisan import:run` | Imports every new vendor CSV and cashier XML, archives the files, then writes the daily summary |
+| `php artisan import:vendor-sales` | Imports one vendor sales CSV, validates every row and logs every reject |
+| `php artisan import:topups` | Imports one cashier top-up XML, validates every entry and credits student wallets |
+| `php artisan holidays:sync` | Fetches Philippine public holidays from Nager.Date and saves them |
+| `php artisan audit:chain` | Verifies the audit log hash chain, or chains existing rows once |
 
-Run `php artisan list` to see the exact command names.
+A typical demo run:
+
+```bash
+php artisan import:sign
+php artisan import:run
+```
 
 **Scheduled tasks**
 
 | Task | When |
 |---|---|
-| Import vendor sales and top-ups, write daily summary | Daily at 2:00 AM |
-| Sync Philippine holidays | Monthly, and on demand when a year is missing |
-| Verify the audit log hash chain | Daily |
+| `import:run` (imports and daily summary) | Daily at 2:00 AM |
+| `holidays:sync` | Monthly, and on demand when a year is missing |
+| `audit:chain` (verify the hash chain) | Daily |
 
 On Windows, add a Task Scheduler entry that runs this every minute from the project folder:
 
@@ -233,7 +252,7 @@ All paths begin with `/api`. Protected routes can also return 401, 403 and 429.
 | DELETE | `/staff/menu/{item}` | Staff, admin | 200, 404, 422 |
 | GET | `/staff/students` | Staff, admin | 200 |
 | POST | `/staff/students/{user}/topup` | Staff, admin | 200, 404, 422 |
-| GET | `/reports` | Admin | 200, 422 |
+| GET | `/reports` | Staff, admin | 200, 422 |
 | GET | `/audit-log` | Admin | 200 |
 | GET | `/audit-log/verify` | Signed in | 200 |
 | GET | `/admin/users` | Admin | 200 |
