@@ -1,59 +1,318 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CanteenHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**IT312 — Integrative Programming and Technologies | Track B**
+Davao del Norte State College (DNSC) · Institute of Computing · 2026
 
-## About Laravel
+![Backend](https://img.shields.io/badge/Backend-Laravel%2012-red)
+![API](https://img.shields.io/badge/API-REST%20%2B%20JSON-blue)
+![Auth](https://img.shields.io/badge/Auth-Laravel%20Sanctum-orange)
+![Database](https://img.shields.io/badge/Database-MySQL%20(XAMPP)-informational)
+![Holidays](https://img.shields.io/badge/External%20API-Nager.Date-green)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+A canteen pre-order and claim system. Students order meals ahead, pay from a wallet or at the cashier, and claim their food with a signed, single-use QR code. Staff prepare orders, verify claims, restock food and top up wallets. Administrators manage accounts, review a hash-chained audit log and export reports.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> The system runs on a local development server. The GCash payment is a **mock gateway**, not a real payment channel. Passwords and secret keys are not published in this repository.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Contents
 
-## Learning Laravel
+- [Overview and features](#overview-and-features)
+- [Technology stack](#technology-stack)
+- [Architecture and data flow](#architecture-and-data-flow)
+- [Role-based access](#role-based-access)
+- [Repository structure](#repository-structure)
+- [Setup](#setup)
+- [Environment variables](#environment-variables)
+- [Running the system](#running-the-system)
+- [Imports and automation](#imports-and-automation)
+- [API specification](#api-specification)
+- [Data mapping](#data-mapping)
+- [Security](#security)
+- [Testing](#testing)
+- [Requirements coverage](#requirements-coverage)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Overview and features
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Students**
+- Browse the menu (only available, in-stock food is shown) and filter by category
+- Order as **Walk-in** or **Pre-order** (pickup 7:00 AM to before 5:00 PM, within 60 days, not on a Philippine holiday)
+- Pay with **wallet (Pay with QR)** or **Pay on cashier**
+- Track each order: Placed → Paid → Preparing → Ready → Claimed
+- Show a signed, one-use QR claim code at the counter
+- Cancel a pending order (stock is returned) and delete cancelled orders
 
-## Laravel Sponsors
+**Staff**
+- **Kitchen** board: confirm cash payments and move orders to preparing and ready
+- **Claim** page: scan the QR code with the camera or type the claim code
+- **Stock** page: add new food with a photo or emoji, edit, restock, hide or delete food
+- **Wallet** page: search a student and top up their wallet with a confirmation step
+- Order history
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Administrators**
+- Overview dashboard: order counts, sales by day, month or year, top sellers and payment methods
+- Orders list by status, with card and table views
+- User management: create, edit, deactivate, reset passwords, assign roles
+- Hash-chained audit log with chain verification
+- Report export as **CSV, JSON or XML** with masked student numbers
 
-### Premium Partners
+## Technology stack
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Layer | Implementation |
+|---|---|
+| Backend | PHP, Laravel 12, Laravel Sanctum |
+| Database | MySQL through XAMPP |
+| Frontend | HTML, CSS and vanilla JavaScript |
+| QR | qrcodejs for display; jsQR and the browser barcode detector for scanning |
+| External API | Nager.Date public holidays |
+| Payment | Mock GCash gateway with a signed webhook (`mock-gateway/`) |
+| Version control | Git and GitHub |
 
-## Contributing
+## Architecture and data flow
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```
+Student / Staff / Admin pages (HTML, CSS, JavaScript)
+        |  REST + JSON, bearer token
+        v
+Laravel API: authentication, roles, validation, rate limits
+   |              |                    |                 |
+Database    Import commands       Nager.Date API      Mock GCash
+            (CSV, XML,            (PH holidays)       + signed webhook
+             signed manifest)
+```
 
-## Code of Conduct
+1. **Sign in.** The user logs in and receives a token. The API checks the role on every protected request.
+2. **Order.** The student picks items, order type and payment method. The server checks stock, takes prices from the database and saves the order in one transaction.
+3. **Payment.** A wallet order is paid immediately. A cash order stays pending until staff confirm the cash.
+4. **Preparation.** Staff move the order from paid to preparing to ready.
+5. **Claim.** Staff scan the signed QR code and the order is marked claimed exactly once.
+6. **Imports.** Files are listed in a signed manifest, verified, validated row by row, then archived.
+7. **Reporting.** Reports export as CSV, JSON or XML, and a daily summary is written to a log.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Role-based access
 
-## Security Vulnerabilities
+| Role | Can access |
+|---|---|
+| Student | Menu, own orders, own wallet balance, own account |
+| Staff | Kitchen, Claim, Stock, Wallet top-ups, order history |
+| Admin | Everything staff can do, plus users, audit log and reports |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Staff and admin accounts are created by an administrator. Students register themselves.
 
-## License
+## Repository structure
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+CanteenHub/
+├── app/
+│   ├── Console/Commands/   # Import, signing and holiday sync commands
+│   ├── Http/               # Controllers and middleware
+│   ├── Models/
+│   ├── Notifications/
+│   ├── Providers/
+│   ├── Services/
+│   └── Support/
+├── bootstrap/
+├── config/
+├── database/               # Migrations and seeders
+├── mock-gateway/           # Mock GCash payment service
+├── public/                 # Student, staff and admin pages, CSS, images
+├── resources/
+├── routes/                 # api.php, web.php, console.php
+├── sample-data/            # Sample vendor sales CSV and top-up XML
+├── storage/
+├── tests/
+├── .env.example
+└── composer.json
+```
+
+## Setup
+
+Requirements: PHP 8.2+, Composer, XAMPP (MySQL), Git.
+
+```bash
+git clone https://github.com/ethelgabutero514/CanteenHub.git
+cd CanteenHub
+composer install
+cp .env.example .env        # on Windows PowerShell: Copy-Item .env.example .env
+php artisan key:generate
+```
+
+1. Start **MySQL** in the XAMPP Control Panel and create an empty database (for example `canteenhub`).
+2. Fill in `.env` (see below).
+3. Create the tables and sample data:
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
+
+## Environment variables
+
+Real values go in `.env`, which is never committed. `.env.example` lists the names with placeholder values.
+
+| Variable | Purpose |
+|---|---|
+| `APP_KEY` | Laravel application key (generated by `key:generate`) |
+| `APP_URL` | Base URL of the app |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
+| `BCRYPT_ROUNDS` | Password hashing cost |
+| `SEED_PASSWORD` | Password given to seeded demo accounts |
+| `[FILL: manifest HMAC key name]` | Secret for signing and verifying import manifests |
+| `[FILL: claim code secret name]` | Secret for signing QR claim codes |
+| `[FILL: webhook secret name]` | Secret shared with the mock GCash gateway |
+
+## Running the system
+
+```bash
+php artisan serve
+```
+
+Then open:
+
+| Page | Address |
+|---|---|
+| Student login | `http://127.0.0.1:8000/[FILL: student page]` |
+| Staff and admin login | `http://127.0.0.1:8000/[FILL: staff page]` |
+| API base | `http://127.0.0.1:8000/api` |
+
+To use the mock payment gateway, start it as described in `mock-gateway/` [FILL: command].
+
+## Imports and automation
+
+Vendor sales (CSV) and cashier top-ups (XML) arrive in the drop folder with a signed `manifest.json`.
+
+```bash
+php artisan [FILL: sign command]       # sign files and write the manifest (SignImports)
+php artisan [FILL: run command]        # verify, import, archive, write the daily summary (RunImports)
+php artisan [FILL: holidays command]   # sync PH holidays from Nager.Date (SyncHolidays)
+```
+
+Run `php artisan list` to see the exact command names.
+
+**Scheduled tasks**
+
+| Task | When |
+|---|---|
+| Import vendor sales and top-ups, write daily summary | Daily at 2:00 AM |
+| Sync Philippine holidays | Monthly, and on demand when a year is missing |
+| Verify the audit log hash chain | Daily |
+
+On Windows, add a Task Scheduler entry that runs this every minute from the project folder:
+
+```bash
+php artisan schedule:run
+```
+
+Processed files move to `archive/`, rejected files to `rejected/`, and files already imported are skipped. Results are written to `import.log`.
+
+## API specification
+
+All paths begin with `/api`. Protected routes can also return 401, 403 and 429.
+
+| Method | Path | Access | Main responses |
+|---|---|---|---|
+| POST | `/login` | Public | 200, 401, 422, 429 |
+| POST | `/register` | Public | 201, 422, 429 |
+| POST | `/password/forgot` | Public | 200, 422, 429 |
+| POST | `/password/reset` | Public | 200, 422, 429 |
+| GET | `/menu` | Public | 200 |
+| POST | `/webhooks/mock-gcash` | Signed gateway call | 200, 401, 422 |
+| POST | `/logout` | Signed in | 200 |
+| GET | `/me` | Signed in | 200 |
+| POST | `/password/change` | Signed in | 200, 422 |
+| GET | `/orders` | Signed in | 200 |
+| POST | `/orders` | Signed in | 201, 422, 503 |
+| GET | `/orders/{order}` | Owner or staff | 200, 404 |
+| DELETE | `/orders/{order}` | Owner | 200, 404, 409 |
+| GET | `/staff/orders` | Staff, admin | 200 |
+| PATCH | `/staff/orders/{order}/status` | Staff, admin | 200, 409, 422 |
+| POST | `/staff/claim` | Staff, admin | 200, 409, 422 |
+| GET | `/claims/{code}/verify` | Staff, admin | 200, 422 |
+| GET | `/staff/menu` | Staff, admin | 200 |
+| POST | `/staff/menu` | Staff, admin | 201, 422 |
+| PATCH | `/staff/menu/{item}` | Staff, admin | 200, 404, 422 |
+| PATCH | `/staff/menu/{item}/restock` | Staff, admin | 200, 404, 422 |
+| DELETE | `/staff/menu/{item}` | Staff, admin | 200, 404, 422 |
+| GET | `/staff/students` | Staff, admin | 200 |
+| POST | `/staff/students/{user}/topup` | Staff, admin | 200, 404, 422 |
+| GET | `/reports` | Admin | 200, 422 |
+| GET | `/audit-log` | Admin | 200 |
+| GET | `/audit-log/verify` | Signed in | 200 |
+| GET | `/admin/users` | Admin | 200 |
+| POST | `/admin/users` | Admin | 201, 422 |
+| PATCH | `/admin/users/{user}` | Admin | 200, 404, 422 |
+| POST | `/admin/users/{user}/reset-password` | Admin | 200, 404 |
+| DELETE | `/admin/users/{user}` | Admin | 200, 404 |
+
+Full request and response examples are in Appendix E of the manuscript.
+
+## Data mapping
+
+**Vendor sales CSV** → `vendor_sales`
+Header must be `sale_date, vendor_name, item_name, quantity, amount`.
+
+| Source | Target | Rule |
+|---|---|---|
+| sale_date | sale_date | Required; YYYY-MM-DD |
+| vendor_name | vendor_name | Required; up to 80 characters |
+| item_name | item_name | Required; up to 100 characters |
+| quantity | quantity | Whole number from 1 to 1,000 |
+| amount | amount | Number from 0 to 100,000 |
+
+**Cashier top-up XML** → `wallet_topups` (root element `topups`, max 2 MB)
+
+| Source | Target | Rule |
+|---|---|---|
+| ref | topup_ref | Required; up to 40 characters; not used before |
+| student_no | user_id | Must match a user's student number |
+| cashier | cashier_name | Required; up to 80 characters |
+| amount | amount | More than 0 and at most 10,000 |
+| timestamp | topup_at | YYYY-MM-DDTHH:MM:SS |
+
+**Nager.Date holidays (JSON)** → `holidays`: `date` → `holiday_date`, `localName` or `name` → `name`.
+
+Rejected rows are saved with their reason and written to `import.log`. The full specification is in Appendix F of the manuscript.
+
+## Security
+
+- Token authentication (Laravel Sanctum) and role checks for student, staff and admin
+- Salted password hashes (bcrypt)
+- Server-side allow-list validation; prices are never taken from the browser
+- Parameterized queries through Eloquent and the query builder
+- Rate limits on login, registration, password reset, ordering and claiming
+- HMAC-SHA256 signed import manifests with SHA-256 file hashes; altered or repeated files are rejected
+- Signed QR claim codes, claimable once through a single atomic update
+- Signed payment webhook
+- Masked student numbers in staff views and reports
+- Hash-chained audit log of sign-ins, orders, claims, top-ups and menu changes, verified daily
+- Uploaded food photos checked by content and saved under random names
+- Secrets read from `.env` only
+
+## Testing
+
+Test cases cover login, wrong role, invalid and reused tokens, SQL injection, order limits, holiday and pickup-time rules, price tampering, cancelling, double claims, altered claim codes, repeated imports and bad webhook signatures. Results are in Appendix G of the manuscript.
+
+```bash
+php artisan test
+```
+
+## Requirements coverage
+
+| ID | Requirement | Where |
+|---|---|---|
+| R1 | Automation script with log and archive | Import commands, `import.log`, `archive/` |
+| R2 | Scheduled run and daily summary | Laravel scheduler at 2:00 AM |
+| R3 | Solution design document | Manuscript, Chapters I–II |
+| R4 | Emerging technology | Signed QR claim code; hash-chain audit log |
+| R5 | Consume an API with error handling | Nager.Date client: timeouts, error codes, bad data |
+| R6 | Holidays API for dates | Pre-orders blocked on PH holidays |
+| R7 | Own REST API (8+ endpoints) | 32 endpoints, see above |
+| R8 | Client per role using only the API | Student, staff and admin pages |
+| R9 | Mapping spec, adapters, reject log | CSV and XML importers |
+| R10 | CSV, JSON and XML export | Reports page |
+| R11 | Allow-list validation | Request validation and import rules |
+| R12 | Hashed passwords, tokens, 3 roles | Sanctum and bcrypt |
+| R13 | Parameterized queries, `.env` secrets | Eloquent; `.env` not committed |
+| R14 | HMAC-signed manifests | `manifest.json` check before import |
+| R15 | Signed verifiable token | QR claim code and verify endpoint |
+| R16 | Masked IDs and audit log | Reports, staff views, audit log |
+| R17 | Test evidence | Appendix G |
+| R18 | 30 outside raters | Appendices A–D |
